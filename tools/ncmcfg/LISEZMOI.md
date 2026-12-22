@@ -49,7 +49,7 @@ LINK 1 0, 10002 0
 
 Une même entrée ne peut servir deux fois (`10000` avec `-u 2` et `10002` : refusé). Avec plusieurs entrées, écrire des liens déjà compatibles (pair-pair, impair-impair, liens d'hôte pairs) et utiliser `-x` : la renumérotation automatique ne sait rendre paire qu'une liaison d'hôte par réseau et peut échouer. Avec un pont (`-p`), la liaison d'hôte restée impaire passe par le pont au lieu d'échouer. `-r` écrit la plus petite entrée relue en `10000` et les autres en `1000n`. `dsc2rm` ne relie à la racine Helios que le premier lien d'hôte du fichier. **Non vérifié sur la machine** : que le NCM accepte en opérateur une connexion sur l'entrée d'un autre utilisateur (déduit : c'est une connexion de commutateur comme une autre).
 
-Exemples pour DOOM dans `exemples/` (notes §18.24, §18.25) : `doom3x8.dsc` (3 blocs de 8, hôte sur le nœud 0) et `doom3x10.dsc` (USER1 – 1100 – 1200 – 1300 – USER2, 3 grappes de 10, nœuds 30-31 en pont, GDS-II en 1400), chacun produit par son script `gen_*.py`. `pont8.dsc` sert à essayer les ponts entre NCU (voir plus bas).
+Exemples pour DOOM dans `exemples/` (notes §18.24, §18.25, §18.34) : `doom3x8.dsc` (3 blocs de 8, hôte sur le nœud 0) et `doom3x10.dsc` (USER1 – 1100 – 1200 – 1300 – USER2, 3 grappes de 10, nœuds 30-31 en pont, GDS-II en 1400), ainsi que `doom3vpu1.dsc` et `doom3vpu2.dsc` (premier essai sur les 3 VPU seules depuis la B004 : USER1 – 1100 – 1200 – 1300, sans puis avec la GDS-II ; mêmes liaisons que dans `doom3x10.dsc`), chacun produit par son script `gen_*.py`. `pont8.dsc` sert à essayer les ponts entre NCU (voir plus bas).
 
 Une version invalide (octets `0xFF`, majeure hors de 1..9) est fatale. Une version plausible autre que 3 donne seulement un avertissement.
 

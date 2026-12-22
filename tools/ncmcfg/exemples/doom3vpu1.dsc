@@ -1,0 +1,9 @@
+DOOM, essai 1 : USER1 (10000) - 1100 - 1200 - 1300, sans GDS-II
+empreintes des bandes renvoyees a l hote ; liens exacts (-x) ; 2026-12-22
+PROCESSOR 0 10000
+PROCESSOR 1 1100
+PROCESSOR 2 1200
+PROCESSOR 3 1300
+LINK 10000 0, 1100 0
+LINK 1100 1, 1200 1
+LINK 1200 3, 1300 1

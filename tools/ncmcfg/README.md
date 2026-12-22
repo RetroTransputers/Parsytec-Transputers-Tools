@@ -53,7 +53,7 @@ LINK 1 0, 10002 0
 
 An entry cannot be used twice (`10000` with `-u 2` and `10002`: refused). With several entries, write links that are already compatible (even-even, odd-odd, even host links) and use `-x`: automatic renumbering can only make one host link per network even, and may fail. With a bridge (`-p`), the host link left odd goes through the bridge instead of failing. `-r` writes the lowest entry read back as `10000` and the others as `1000n`. `dsc2rm` only connects the file's first host link to the Helios root. **Not checked on the machine**: that the NCM accepts, as operator, a connection on another user's entry (deduced: it is a switch connection like any other).
 
-Examples for DOOM in `exemples/` (notes §18.24, §18.25): `doom3x8.dsc` (3 blocks of 8, host on node 0) and `doom3x10.dsc` (USER1 – 1100 – 1200 – 1300 – USER2, 3 clusters of 10, nodes 30-31 as bridges, GDS-II as 1400), each produced by its `gen_*.py` script. `pont8.dsc` is for trying the bridges between NCUs (see below).
+Examples for DOOM in `exemples/` (notes §18.24, §18.25, §18.34): `doom3x8.dsc` (3 blocks of 8, host on node 0) and `doom3x10.dsc` (USER1 – 1100 – 1200 – 1300 – USER2, 3 clusters of 10, nodes 30-31 as bridges, GDS-II as 1400), as well as `doom3vpu1.dsc` and `doom3vpu2.dsc` (first trial on the 3 VPUs alone from the B004: USER1 – 1100 – 1200 – 1300, without then with the GDS-II; same connections as in `doom3x10.dsc`), each produced by its `gen_*.py` script. `pont8.dsc` is for trying the bridges between NCUs (see below).
 
 An invalid version (`0xFF` bytes, major outside 1..9) is fatal. A plausible version other than 3 only gives a warning.
 
