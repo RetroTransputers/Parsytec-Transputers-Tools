@@ -41,4 +41,9 @@ Sources and comments often refer to "notes §17…" or "notes §18…". These ar
 
 - `tools/ncmcfg`, `tools/g300mire`: MIT licence, `LICENSE` file in each folder.
 - `tools/pspy`: **not entirely MIT**. The files taken from ispy / mtest keep their authors' terms (credits kept, sources distributed with any modification); see [`tools/pspy/NOTICE`](tools/pspy/NOTICE). The files added for pspy are MIT.
-- `tools/tdis`, `tools/helios-rm`, `tools/topologie`, `docs`: MIT licence, same terms as [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).
+- `tools/tdis`, `tools/topologie`, `docs`: MIT licence, same terms as [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).
+- `tools/helios-rm/b008mc2.rm`: GNU GPL v3, like Helios-NG, because it reuses `/helios/etc/B008SCSI.RM` from the Helios distribution (see the file header).
+
+## Trademarks and third-party software
+
+This repository is not affiliated with Parsytec, ISRA VISION or INMOS. Their names and those of their products are trademarks of their owners and are only used to say which hardware the tools are for. No Parsytec software is included (no binary, no NCM microcode, no disassembly): the tools were written from the manuals and from tests on the machine. The Parsytec Helios drivers mentioned (`pa_c.d`, `pa_ra.d`…) are those of Helios-NG, under GPL v3.
