@@ -2,11 +2,10 @@
 # b008mc2.rm - test de pa_c.d (configuration du MC2/32 par le NCM)
 #              depuis une B008, option "inmos".
 #
-# Partie B008 : reprise de /helios/etc/B008SCSI.RM (chaine de TRAM,
-# Ethernet et SCSI inchanges).
+# Partie B008 : reprise de /helios/etc/B008SCSI.RM, carte ecrite par Duncan
+# pour son installation Helios (chaine de TRAM, Ethernet et SCSI inchanges).
 #
-# Licence : GPL v3, comme Helios-NG (Perihelion, publie par Axel Muhr),
-# dont vient B008SCSI.RM. Ce fichier n'est pas sous la licence MIT du depot.
+# Licence MIT, comme le reste du depot (voir ../ncmcfg/LICENSE).
 #
 # HYPOTHESE A VERIFIER : le lien 3 du T805 racine (00) arrive sur
 # l'entree utilisateur du MC2. Sinon, deplacer "~01" sur le bon lien

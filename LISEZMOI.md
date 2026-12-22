@@ -41,8 +41,7 @@ Les sources et les commentaires renvoient souvent à des « notes §17… » ou 
 
 - `tools/ncmcfg`, `tools/g300mire` : licence MIT, fichier `LICENSE` de chaque dossier.
 - `tools/pspy` : **pas entièrement sous MIT**. Les fichiers repris d'ispy / mtest gardent les conditions de leurs auteurs (crédits conservés, sources distribuées avec toute modification) ; voir [`tools/pspy/NOTICE`](tools/pspy/NOTICE). Les fichiers ajoutés pour pspy sont sous MIT.
-- `tools/tdis`, `tools/topologie`, `docs` : licence MIT, mêmes termes que [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).
-- `tools/helios-rm/b008mc2.rm` : GNU GPL v3, comme Helios-NG, car il reprend `/helios/etc/B008SCSI.RM` de la distribution Helios (voir l'en-tête du fichier).
+- `tools/tdis`, `tools/helios-rm`, `tools/topologie`, `docs` : licence MIT, mêmes termes que [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE). La partie B008 de `b008mc2.rm` vient de `B008SCSI.RM`, une carte écrite par Duncan pour son installation Helios.
 
 ## Marques et logiciels tiers
 
