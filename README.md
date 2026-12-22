@@ -15,7 +15,7 @@ Tools for Parsytec transputer machines (MultiCluster-2, NCM network configuratio
 | [`tools/topologie`](tools/topologie) | Diagrams of the `ncmcfg` `.dsc` examples, as PNG next to each file; each diagram is checked against its file's `LINK` lines. |
 | [`tools/helios-rm`](tools/helios-rm) | Test Helios resource map for the MC2 from a B008. |
 | [`tools/tdis`](tools/tdis) | Minimal transputer disassembler (`tdis.py`) and annotation of Helios library calls (`hannot.py`). |
-| [`docs`](docs) | NCM boot and network configuration (`MC2-boot-config.md`), manual of the Parsytec tools under Helios 1.31, INMOS ↔ UniLink converter (in French). |
+| [`docs`](docs) | Correspondence between transputers, nodes, NCU channels and StEx / HE10 plugs (`correspondances-MC2.md`); NCM boot and network configuration (`MC2-boot-config.md`), manual of the Parsytec tools under Helios 1.31, INMOS ↔ UniLink converter (in French). |
 
 Each tool has its README (in English) and its LISEZMOI (in French): options, recommended trials, points not checked on the real hardware. The programs' messages are in French.
 

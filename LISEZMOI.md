@@ -15,7 +15,7 @@ Outils pour les machines Parsytec à transputers (MultiCluster-2, gestionnaire d
 | [`tools/topologie`](tools/topologie/LISEZMOI.md) | Schémas des exemples `.dsc` de `ncmcfg`, en PNG à côté de chaque fichier ; chaque schéma est vérifié contre les `LINK` de son fichier. |
 | [`tools/helios-rm`](tools/helios-rm) | Carte de ressources Helios de test pour le MC2 depuis une B008. |
 | [`tools/tdis`](tools/tdis/LISEZMOI.md) | Désassembleur transputer minimal (`tdis.py`) et annotation des appels de bibliothèque Helios (`hannot.py`). |
-| [`docs`](docs) | Démarrage du NCM et configuration du réseau (`MC2-boot-config.md`), manuel des outils Parsytec sous Helios 1.31, convertisseur INMOS ↔ UniLink. |
+| [`docs`](docs) | Correspondances transputers, nœuds, canaux des NCU et prises StEx / HE10 (`correspondances-MC2.md`) ; démarrage du NCM et configuration du réseau (`MC2-boot-config.md`), manuel des outils Parsytec sous Helios 1.31, convertisseur INMOS ↔ UniLink. |
 
 Chaque outil a son LISEZMOI (en français) et son README (en anglais) : options, essais conseillés, points non vérifiés sur le vrai matériel.
 
