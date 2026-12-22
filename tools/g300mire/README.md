@@ -1,128 +1,130 @@
-# Mire G300 pour la GDS-II
+# G300 test pattern for the GDS-II
 
-`g300mire` programme le G300 de la carte Parsytec GDS-II en 640×480, 8 bits par pixel, puis affiche une mire. Il mesure ensuite la fréquence de VSYNC par le registre Ident de la carte. Cette mesure dit si le G300 tourne, et avec quel timing, même sans moniteur branché.
+*Version française : [LISEZMOI.md](LISEZMOI.md)*
 
-C'est le premier test d'affichage avant DOOM. Il vérifie l'horloge pixel, le timing, l'adressage linéaire de la VRAM (640 octets par ligne, ce que DOOM utilisera), l'ordre des octets, la palette et le double buffering par Top of Screen.
+`g300mire` programs the G300 of the Parsytec GDS-II board for 640×480 at 8 bits per pixel, then displays a test pattern. It then measures the VSYNC frequency through the board's Ident register. This measurement tells whether the G300 is running, and with which timing, even with no monitor connected.
+
+It is the first display test before DOOM. It checks the pixel clock, the timing, linear VRAM addressing (640 bytes per line, as DOOM will use), byte order, the palette and double buffering through Top of Screen.
 
 ## Sources
 
-Toutes les adresses viennent du manuel *GDS-II Graphic Display Subsystem V1.1 (G300 B02)*, Parsytec 1990. L'ordre d'écriture des registres et le format de la CLUT viennent de `newg300.c` (pilote X de Perihelion).
+All addresses come from the manual *GDS-II Graphic Display Subsystem V1.1 (G300 B02)*, Parsytec 1990. The register write order and the CLUT format come from `newg300.c` (Perihelion's X driver).
 
-| Élément | Adresse (octet) | Manuel |
+| Item | Address (byte) | Manual |
 |---|---|---|
 | DRAM | `0x80000000`–`0x801FFFFF` | 3.3 |
 | VRAM | `0x80200000`–`0x803FFFFF` | 3.3 |
-| Registre Ident (lecture) : bit 8 = VSYNC | `0x00000000` | 3.3 |
-| Registre Reset (écriture) : bit 4 = reset du G300 | `0x000000C0` | 3.3 |
-| Base du G300 (registre n à base + 4·n) | `0x00400000` | 3.3 |
-| CLUT (256 mots : R bits 0-7, G 8-15, B 16-23) | `0x00400000` | 3.3 |
+| Ident register (read): bit 8 = VSYNC | `0x00000000` | 3.3 |
+| Reset register (write): bit 4 = G300 reset | `0x000000C0` | 3.3 |
+| G300 base (register n at base + 4·n) | `0x00400000` | 3.3 |
+| CLUT (256 words: R bits 0-7, G 8-15, B 16-23) | `0x00400000` | 3.3 |
 | Datapath (HalfSync … TransferDelay) | `0x00400484`–`0x004004B0` | 3.4.5 |
 | Mask | `0x00400500` | 3.4.3 |
 | Control | `0x00400580` | 3.4.2 |
 | Top of Screen | `0x00400600` | 3.4.4 |
-| Boot Location (écriture seule, une fois) | `0x00400680` | 3.4.1 |
+| Boot Location (write only, once) | `0x00400680` | 3.4.1 |
 
-Le pilote générique `newg300.c` utilise `0x40000000` pour le G300 et `0xC0000000` pour la VRAM. Ces adresses ne sont **pas** celles de la GDS-II. Les index des registres, eux, sont les mêmes.
+The generic driver `newg300.c` uses `0x40000000` for the G300 and `0xC0000000` for the VRAM. These are **not** the GDS-II addresses. The register indexes, however, are the same.
 
-## Compilation et lancement sous Helios
+## Building and running under Helios
 
 ```
 c -o g300mire g300mire.c
-remote <processeur GDS-II> g300mire
+remote <GDS-II processor> g300mire
 ```
 
-`<processeur GDS-II>` est le nom du processeur de la GDS-II dans la carte des ressources (par exemple `/Gds`). Le programme n'utilise que la bibliothèque C standard et `<asm.h>` pour le timer du transputer.
+`<GDS-II processor>` is the name of the GDS-II processor in the resource map (for example `/Gds`). The program only uses the standard C library and `<asm.h>` for the transputer timer.
 
-**Avant de lancer : la mémoire du nœud.** Le T800 de la GDS-II voit DRAM et VRAM comme une seule mémoire de 4 Mo. Si Helios gère les 4 Mo, la mire écrase tout ce qu'Helios a placé en VRAM. Le manuel demande la même précaution sous MultiTool (`MTOOL -s #200000`, chapitre 7.2).
-- Le programme refuse de tourner si sa pile ou son tas est en VRAM.
-- Il ne peut pas voir le reste de la mémoire Helios. Il faut donc vérifier que le nœud GDS-II est démarré avec 2 Mo seulement.
+**Before running: the node's memory.** The GDS-II's T800 sees DRAM and VRAM as a single 4 MB memory. If Helios manages all 4 MB, the pattern overwrites whatever Helios placed in VRAM. The manual asks for the same precaution under MultiTool (`MTOOL -s #200000`, chapter 7.2).
+- The program refuses to run if its stack or heap is in VRAM.
+- It cannot see the rest of Helios's memory. So check that the GDS-II node is booted with 2 MB only.
 
-## Profils
+## Profiles
 
-| Profil | Horloge | Ligne | Trame | Usage |
+| Profile | Clock | Line | Frame | Use |
 |---|---|---|---|---|
-| `vesa` (défaut) | 25 MHz (PLL 5) | 31,25 kHz | 59,5 Hz | Moniteur VGA ou LCD |
-| `vga35` | 35 MHz (PLL 7) | 31,25 kHz | 59,5 Hz | Même balayage, horloge ≥ 32 MHz |
-| `eizo30` | 30 MHz (PLL 6) | 35,7 kHz | 68,5 Hz | Manuel 9.2.1, multisync |
-| `eizo35` | 35 MHz (PLL 7) | 41,2 kHz | 80 Hz | Manuel 9.2.3, multisync |
-| `ext32` | 32 MHz externe | 36,4 kHz | 70 Hz | Manuel 9.2.2, cavaliers J5/J10 changés |
+| `vesa` (default) | 25 MHz (PLL 5) | 31.25 kHz | 59.5 Hz | VGA or LCD monitor |
+| `vga35` | 35 MHz (PLL 7) | 31.25 kHz | 59.5 Hz | Same scan, clock ≥ 32 MHz |
+| `eizo30` | 30 MHz (PLL 6) | 35.7 kHz | 68.5 Hz | Manual 9.2.1, multisync |
+| `eizo35` | 35 MHz (PLL 7) | 41.2 kHz | 80 Hz | Manual 9.2.3, multisync |
+| `ext32` | 32 MHz external | 36.4 kHz | 70 Hz | Manual 9.2.2, jumpers J5/J10 changed |
 
-`g300mire -l` affiche le détail de tous les profils (porches, registres, contraintes du manuel) sans rien écrire.
+`g300mire -l` prints the details of every profile (porches, registers, manual constraints) without writing anything.
 
-Le manuel (3.4.1) prévient que sous 32 MHz les 4 premiers pixels de la VRAM peuvent ne pas s'afficher. Si la bordure gauche manque en `vesa`, essayer `vga35`. Ce profil a la même fréquence de ligne, mais l'image est moins large : il faut l'élargir avec le réglage horizontal du moniteur.
+The manual (3.4.1) warns that below 32 MHz the first 4 VRAM pixels may not be displayed. If the left border is missing in `vesa`, try `vga35`. This profile has the same line frequency, but the picture is narrower: widen it with the monitor's horizontal adjustment.
 
 ## Options
 
-| Option | Effet |
+| Option | Effect |
 |---|---|
-| `-l` | Liste les profils et leurs registres, sans toucher au matériel |
-| `-a` | G300 révision A : bits 16-23 du registre Control et bit PLL à zéro |
-| `-g` | Ajoute la sync composite sur le vert en plus de HSYNC/VSYNC |
-| `-r` | Remet le G300 à zéro d'abord, par le bit 4 du registre Reset |
-| `-R` | Adressage par lignes (pas de 2048 octets) au lieu de linéaire |
-| `-d n` | Double buffering : alterne n fois entre deux pages, une par seconde |
-| `-c n` | Inverse la palette n fois pendant le VBLANK |
-| `-f` | Force le lancement même si la pile ou le tas est en VRAM |
+| `-l` | List the profiles and their registers, without touching the hardware |
+| `-a` | G300 revision A: bits 16-23 of the Control register and PLL bit at zero |
+| `-g` | Add composite sync on green in addition to HSYNC/VSYNC |
+| `-r` | Reset the G300 first, through bit 4 of the Reset register |
+| `-R` | Row addressing (2048-byte stride) instead of linear |
+| `-d n` | Double buffering: switch n times between two pages, one per second |
+| `-c n` | Invert the palette n times during VBLANK |
+| `-f` | Force running even if the stack or heap is in VRAM |
 
-**Boot Location ne s'écrit qu'une fois après un reset** (manuel 3.4.1). Pour changer de profil sans redémarrer la carte, il faut `-r`. Le registre Reset est en écriture seule. Le programme écrit `0x10`, puis `0x00`, ce qui laisse à 0 les bits 0-3 de reset des liens.
+**Boot Location can only be written once after a reset** (manual 3.4.1). To change profile without restarting the board, use `-r`. The Reset register is write only. The program writes `0x10`, then `0x00`, which leaves the link reset bits 0-3 at 0.
 
-## Ce qu'il faut regarder sur l'écran
+## What to look at on the screen
 
-![mire simulée](mire_vesa.png)
+![simulated pattern](mire_vesa.png)
 
-| Zone | Ce qu'elle vérifie |
+| Area | What it checks |
 |---|---|
-| Bordure blanche de 1 pixel sur les 4 côtés | Image complète ; bordure gauche absente = 4 premiers pixels perdus |
-| Coins rouge (haut gauche), vert (haut droit), bleu (bas gauche), jaune (bas droit) | Orientation de l'image |
-| Barres blanc, jaune, cyan, vert, magenta, rouge, bleu, noir | CLUT et câblage R, G, B |
-| Rampes gris, rouge, vert, bleu | Linéarité des CNA, 60 niveaux |
-| Bande rouge, vert, bleu, blanc sous les rampes (gauche) | Ordre des octets : le pixel 4n est dans l'octet 0. Inversé, on verrait blanc, bleu, vert, rouge |
-| Cercle et grille | Rapport d'aspect : le cercle doit être rond |
-| Motifs de 1 et 2 pixels, damier, lignes | Netteté et réglage de phase sur un LCD |
-| Texte en bas | Profil et valeurs des registres réellement écrits |
+| 1-pixel white border on all 4 sides | Complete picture; missing left border = first 4 pixels lost |
+| Corners red (top left), green (top right), blue (bottom left), yellow (bottom right) | Picture orientation |
+| Bars white, yellow, cyan, green, magenta, red, blue, black | CLUT and R, G, B wiring |
+| Grey, red, green, blue ramps | DAC linearity, 60 levels |
+| Red, green, blue, white strip under the ramps (left) | Byte order: pixel 4n is in byte 0. Reversed, you would see white, blue, green, red |
+| Circle and grid | Aspect ratio: the circle must be round |
+| 1- and 2-pixel patterns, checkerboard, lines | Sharpness and phase adjustment on an LCD |
+| Text at the bottom | Profile and register values actually written |
 
-Sur la console, le programme affiche la fréquence VSYNC mesurée. Elle doit être proche de la valeur calculée, par exemple 59,52 Hz en `vesa`.
-- **Si elle est correcte** mais que l'écran reste noir, le G300 fonctionne. Il faut alors chercher du côté du câble, de la sync ou du moniteur.
-- **Si elle vaut 0**, le VTG ne tourne pas, ou le bit 8 d'Ident ne se comporte pas comme le décrit le manuel.
+On the console, the program prints the measured VSYNC frequency. It should be close to the computed value, for example 59.52 Hz in `vesa`.
+- **If it is correct** but the screen stays black, the G300 works. Look at the cable, the sync or the monitor.
+- **If it is 0**, the VTG is not running, or bit 8 of Ident does not behave as the manual describes.
 
-Liste de pannes du manuel (chapitre 6) :
-- **Écran noir** : le moniteur ne se synchronise pas, Mask vaut 0, TransferDelay est plus grand que BackPorch, ou le front porch est négatif.
-- **Bord gauche flou** : back porch horizontal trop court.
-- **Haut de l'image instable** : VSYNC, VBLANK ou HSYNC trop courts.
+Troubleshooting list from the manual (chapter 6):
+- **Black screen**: the monitor does not sync, Mask is 0, TransferDelay is larger than BackPorch, or the front porch is negative.
+- **Blurred left edge**: horizontal back porch too short.
+- **Unstable top of picture**: VSYNC, VBLANK or HSYNC too short.
 
-## Branchement
+## Connections
 
-- **Polarité.** Sur un G300B, HSYNC et VSYNC sont actifs bas (manuel 3.4.2). C'est la polarité du mode VGA 640×480. Sur un G300A, elles sont actives hautes, ce que la plupart des moniteurs acceptent.
-- **Fond de panier passif.** Avec un fond de panier arrière passif du MultiCluster, les étiquettes HSYNC et VSYNC des BNC sont inversées (manuel 9.4.1).
-- **Sync composite.** Par défaut, la mire ne met pas de sync sur les signaux RGB. Si le moniteur n'accroche que sur le vert, utiliser `-g`.
+- **Polarity.** On a G300B, HSYNC and VSYNC are active low (manual 3.4.2). This is the polarity of the 640×480 VGA mode. On a G300A, they are active high, which most monitors accept.
+- **Passive backplane.** With a passive rear backplane of the MultiCluster, the HSYNC and VSYNC labels of the BNC connectors are swapped (manual 9.4.1).
+- **Composite sync.** By default, the pattern puts no sync on the RGB signals. If the monitor only locks on green, use `-g`.
 
-## Double buffering pour DOOM
+## Double buffering for DOOM
 
-Avec `-d 4`, la mire dessine une deuxième page juste après la première : ligne VRAM 150, soit l'octet 307200. Les barres de cette page sont inversées et un carré rouge est au centre. Le programme alterne ensuite les deux pages.
+With `-d 4`, the pattern draws a second page right after the first one: VRAM line 150, i.e. byte 307200. The bars of this page are inverted and a red square is in the centre. The program then switches between the two pages.
 
-Top of Screen vaut `ligne VRAM << 2` : c'est l'équation 3.9 du manuel. Une ligne VRAM fait 2048 octets en 8 bpp. Le manuel donne aussi, page 32, un exemple dans une autre unité. Ce test tranche :
-- si la page 2 s'affiche entière et calée, l'unité est la bonne pour DOOM ;
-- si l'image saute ailleurs, il faut noter ce qu'on voit.
+Top of Screen is `VRAM line << 2`: this is equation 3.9 of the manual. A VRAM line is 2048 bytes in 8 bpp. The manual also gives, on page 32, an example in a different unit. This test settles it:
+- if page 2 is displayed whole and aligned, the unit is the right one for DOOM;
+- if the picture jumps elsewhere, write down what you see.
 
-## Test sur PC
+## Test on a PC
 
 ```
 make check
 ```
 
-Cette commande :
-- compile la version simulée (`-DG300_SIM`) ;
-- vérifie que la version matérielle compile en C89 avec `char` non signé, y compris la branche transputer ;
-- contrôle les contraintes du manuel pour tous les profils ;
-- compare la séquence d'écriture des registres en `vesa` à `vesa_regs.expected` ;
-- exécute toutes les options.
+This command:
+- builds the simulated version (`-DG300_SIM`);
+- checks that the hardware version compiles as C89 with unsigned `char`, transputer branch included;
+- checks the manual's constraints for every profile;
+- compares the register write sequence in `vesa` with `vesa_regs.expected`;
+- runs every option.
 
-Le simulateur refuse :
-- l'écriture d'un registre avant Boot Location ;
-- l'écriture des registres datapath quand le VTG tourne.
+The simulator rejects:
+- writing a register before Boot Location;
+- writing the datapath registers while the VTG is running.
 
-Il écrit `build/mire.ppm` (l'image telle que le G300 la lirait en VRAM) et `build/g300_regs.log`.
+It writes `build/mire.ppm` (the picture as the G300 would read it from VRAM) and `build/g300_regs.log`.
 
 ## Licence
 
-MIT (fichier [LICENSE](LICENSE)). Ce programme ne contient aucun code de DOOM.
+MIT (file [LICENSE](LICENSE)). This program contains no DOOM code.

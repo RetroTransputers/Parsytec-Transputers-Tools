@@ -1,55 +1,59 @@
-# pspy : ispy et mtest pour DOS, avec un mode Parsytec
+# pspy: ispy and mtest for DOS, with a Parsytec mode
 
-Pour Duncan. Dernière mise à jour : 2026-12-19 (option `/t`). Le programme est écrit et passe ses tests sur un faux MC2 sous Linux. **Il n'a jamais tourné sur le vrai matériel.** Ce fichier dit quoi essayer et quoi renvoyer.
+*Version française : [LISEZMOI.md](LISEZMOI.md)*
 
-## À quoi ça sert
+For Duncan. Last update: 2026-12-19 (`/t` option). The program is written and passes its tests on a fake MC2 under Linux. **It has never run on the real hardware.** This file says what to try and what to send back.
 
-`pspy.exe` est l'`ispy` de philpem (version 3.25, `VERSION_NUMBER` de son `check.c` au commit `1775a3c`), compilé pour DOS, avec trois ajouts. Il s'annonce `pspy 1.0 (December 2026)` ; la date amont de la 3.25 est « January 2016 ».
+The `# ...` lines and messages printed by `pspy` are in French; this README quotes them as printed, with a translation.
 
-- **Le mode `/pa`.** Sur le MultiCluster-2, `ispy` ne marche qu'au premier appel après une configuration du NCM. Ensuite, seul le premier nœud répond. Notre explication (déduite, notes §18.23) : les nœuds suivants font encore tourner le routeur de l'appel précédent. Avec `/pa`, `pspy` remet à zéro ces nœuds par leur registre Parsytec `0xC0` et trouve le réseau à chaque appel, sans repasser par le NCM.
-- **Une lettre en fin de ligne** (`p`, `i` ou `-`) qui dit si ce reset a marché.
-- **`/d`** qui compare le réseau trouvé à un fichier `.dsc`.
-- **`/t`** qui teste une plage d'adresses d'un nœud, par exemple les 2 Mo de VRAM d'une TIP-VPU, qu'`ispy` et `mtest` ne voient pas.
+## What it is for
 
-`mtest.exe` est le `mtest` du même dépôt (version 3.22), recompilé. Il lit la sortie de `pspy` comme celle d'`ispy`. Le `MTEST.EXE` du kit de geekdot devrait la lire aussi : c'est **déduit** des sources 3.23 de wotug (même `lex()`), la version exacte du `MTEST.EXE` du kit n'est pas connue.
+`pspy.exe` is philpem's `ispy` (version 3.25, `VERSION_NUMBER` of his `check.c` at commit `1775a3c`), compiled for DOS, with three additions. It announces itself as `pspy 1.0 (December 2026)`; the upstream date of 3.25 is "January 2016".
 
-Le lien vers le réseau est celui d'`ispy` sous DOS : le C012 de la B004 par ports d'E/S, à l'adresse `#150` par défaut. La variable `TRANSPUTER` (`#hex` ou `hex`) ou l'option `/l` la changent, comme avant.
+- **The `/pa` mode.** On the MultiCluster-2, `ispy` only works on the first call after an NCM configuration. After that, only the first node replies. Our explanation (deduced, notes §18.23): the following nodes are still running the router of the previous call. With `/pa`, `pspy` resets these nodes through their Parsytec register `0xC0` and finds the network on every call, without going through the NCM again.
+- **A letter at the end of the line** (`p`, `i` or `-`) that tells whether this reset worked.
+- **`/d`**, which compares the network found with a `.dsc` file.
+- **`/t`**, which tests an address range of a node, for example the 2 MB of VRAM of a TIP-VPU, which `ispy` and `mtest` do not see.
+
+`mtest.exe` is the `mtest` from the same repository (version 3.22), recompiled. It reads `pspy`'s output like `ispy`'s. The `MTEST.EXE` from geekdot's kit should read it too: this is **deduced** from wotug's 3.23 sources (same `lex()`); the exact version of the kit's `MTEST.EXE` is not known.
+
+The link to the network is `ispy`'s under DOS: the B004's C012 through I/O ports, at address `#150` by default. The `TRANSPUTER` variable (`#hex` or `hex`) or the `/l` option change it, as before.
 
 ## Options
 
-Sous DOS, `pspy` accepte `-` et `/` comme préfixe d'option. L'aide imprime `-`. Les exemples ci-dessous utilisent `/`. **`mtest` n'accepte que `-`**, même sous DOS (`SWITCHAR` de `mtest.c`) : `mtest -q`, pas `mtest /q`.
+Under DOS, `pspy` accepts `-` and `/` as option prefix. The help prints `-`. The examples below use `/`. **`mtest` only accepts `-`**, even under DOS (`SWITCHAR` in `mtest.c`): `mtest -q`, not `mtest /q`.
 
-Options d'ispy, inchangées (aucune ne change de sens) :
+ispy options, unchanged (none changes meaning):
 
-| Option | Effet |
+| Option | Effect |
 |---|---|
-| `/n` | ne remet pas la racine à zéro (par défaut, la racine, le T800 de la B004, est remise à zéro par le C012 à chaque appel) |
-| `/r` | remet à zéro le sous-système de la racine (port de sous-système de la B004). Sur le montage de Duncan, ce fil arrive sur le reset de USER 1 (réponse de Duncan, notes §18.23) ; il remet donc à zéro le premier nœud du MC2, par la paire du niveau reset du NCM qui relie USER 1 à ce nœud (**déduit**, notes §18.23) |
-| `/c4`, `/cl`, `/cr`, `/cs` | lecture, lecture longue, reset, réglage des C004 |
-| `/l <nom>` | lien à utiliser |
-| `/f <fichier>` | modèle de réseau lu dans ce fichier |
-| `/p` | modèle de réseau lu sur l'entrée standard |
-| `/x` | ignore tout modèle |
-| `/m <fichier>` | accepté, sans effet : le nom est lu puis jamais utilisé (déjà ainsi dans ispy 3.23 et chez philpem) |
-| `/i` | informations : le détail de l'exploration |
-| `/h`, `/?` | aide |
+| `/n` | does not reset the root (by default, the root, the B004's T800, is reset by the C012 on each call) |
+| `/r` | resets the root's subsystem (the B004's subsystem port). On Duncan's setup, this wire goes to the reset of USER 1 (Duncan's answer, notes §18.23); it therefore resets the first node of the MC2, through the NCM reset-level pair that connects USER 1 to this node (**deduced**, notes §18.23) |
+| `/c4`, `/cl`, `/cr`, `/cs` | read, long read, reset, set the C004s |
+| `/l <name>` | link to use |
+| `/f <file>` | network template read from this file |
+| `/p` | network template read from standard input |
+| `/x` | ignore any template |
+| `/m <file>` | accepted, no effect: the name is read and never used (already so in ispy 3.23 and in philpem's version) |
+| `/i` | information: the details of the exploration |
+| `/h`, `/?` | help |
 
-Options ajoutées :
+Added options:
 
-| Option | Effet |
+| Option | Effect |
 |---|---|
-| `/pa` | mode Parsytec. Reconnu en entier, majuscules ou minuscules (`/PA`). `/p` seul garde son sens ; `/p` suivi d'autre chose que `a` affiche l'aide. |
-| `/d <fichier.dsc>` | compare le réseau trouvé à ce plan, après l'exploration |
-| `/u <n>` | entrée utilisateur du plan, de 1 à 8 (1 par défaut). Sert seulement avec `/d`. |
-| `/e` | garde les liens du `.dsc` tels quels, comme `ncmcfg -x`. Sert seulement avec `/d`. |
-| `/t <n> <adresse> <taille>` | teste la plage d'adresses du nœud `n` (numéro de la carte de `pspy`), adresse et taille en hexadécimal (`90000000`, `#90000000` ou `0x90000000`). Voir « Tester une plage d'adresses ». **Le nœud reste arrêté** : relancer `pspy /r /pa` ensuite. |
-| `/j <fichier>` | journal : les lignes de trace de `pspy` (`# session Parsytec`, `# reset Parsytec`, `# lien`, `# temoin`, `# lettre`, et le message « chargement rate ») vont dans ce fichier, avec ou sans `/i`. Avec `/i`, elles restent aussi sur la sortie d'erreur. La sortie standard ne change pas. Si le fichier ne peut pas être ouvert : `pspy : journal FICHIER impossible a ouvrir`, code de sortie 1, rien n'est exploré. |
+| `/pa` | Parsytec mode. Recognised as a whole word, upper or lower case (`/PA`). `/p` alone keeps its meaning; `/p` followed by anything other than `a` prints the help. |
+| `/d <file.dsc>` | compares the network found with this plan, after the exploration |
+| `/u <n>` | user entry of the plan, 1 to 8 (1 by default). Only used with `/d`. |
+| `/e` | keeps the `.dsc` links as they are, like `ncmcfg -x`. Only used with `/d`. |
+| `/t <n> <address> <size>` | tests the address range of node `n` (number in `pspy`'s map), address and size in hexadecimal (`90000000`, `#90000000` or `0x90000000`). See "Testing an address range". **The node stays stopped**: run `pspy /r /pa` again afterwards. |
+| `/j <file>` | log: `pspy`'s trace lines (`# session Parsytec`, `# reset Parsytec`, `# lien`, `# temoin`, `# lettre`, and the « chargement rate » message) go to this file, with or without `/i`. With `/i`, they also stay on standard error. Standard output does not change. If the file cannot be opened: `pspy : journal FICHIER impossible a ouvrir` (log FILE cannot be opened), exit code 1, nothing is explored. |
 
-**Attention : avec l'`ispy` d'origine, `/pa` est lu comme `/p`.** Il attend alors un modèle de réseau au clavier et paraît bloqué. Ctrl-C pour sortir. C'est pour cela qu'il faut lancer `pspy.exe`, pas `ispy.exe`.
+**Warning: with the original `ispy`, `/pa` is read as `/p`.** It then waits for a network template from the keyboard and seems to hang. Ctrl-C to get out. That is why you must run `pspy.exe`, not `ispy.exe`.
 
-En mode `/pa`, il y a au plus **254 transputers**. Le numéro 255 est réservé au programme témoin (plus bas). Au-delà, `pspy` s'arrête avec `pspy : plus de 254 transputers, /pa impossible`.
+In `/pa` mode, there are at most **254 transputers**. Number 255 is reserved for the witness program (below). Beyond that, `pspy` stops with `pspy : plus de 254 transputers, /pa impossible` (more than 254 transputers, /pa impossible).
 
-## Exemples
+## Examples
 
 ```
 pspy /r /pa | mtest
@@ -57,28 +61,28 @@ pspy /r /pa /d doom3x10.dsc > b.txt
 pspy /r /pa /i /j j.txt > b.txt
 ```
 
-Le premier donne la RAM et sa vitesse pour chaque nœud. Le deuxième écrit le réseau trouvé, puis le rapport du `.dsc`, dans `b.txt`. Le troisième écrit le réseau dans `b.txt` et la trace du mode `/pa` dans `j.txt`.
+The first gives the RAM and its speed for each node. The second writes the network found, then the `.dsc` report, to `b.txt`. The third writes the network to `b.txt` and the trace of the `/pa` mode to `j.txt`.
 
-**Durée (estimation, déduite du faux MC2) :** sans `/i`, `pspy` n'écrit rien avant la fin. Sur DOOM3X10, un appel `/pa` devrait prendre de l'ordre d'une demi-minute à une minute ou deux, soit 2 à 4 fois un `ispy` ordinaire : le faux MC2 compte environ 10 s d'attentes pour un appel sans `/pa` et 25 s avec `/pa` (environ 90 resets de liens), et sous DOS chaque attente de 10 ms dure en fait 55 à 110 ms (pas de 55 ms de l'horloge). Le journal `/j` se remplit au fur et à mesure : s'il ne bouge plus pendant plusieurs minutes, `pspy` est bloqué (Ctrl-C, et garder le journal).
+**Duration (estimate, deduced from the fake MC2):** without `/i`, `pspy` writes nothing before the end. On DOOM3X10, a `/pa` call should take in the order of half a minute to a minute or two, i.e. 2 to 4 times an ordinary `ispy`: the fake MC2 counts about 10 s of waits for a call without `/pa` and 25 s with `/pa` (about 90 link resets), and under DOS each 10 ms wait actually lasts 55 to 110 ms (55 ms clock steps). The `/j` log fills as it goes: if it stops growing for several minutes, `pspy` is stuck (Ctrl-C, and keep the log).
 
-## Tester une plage d'adresses (`/t`)
+## Testing an address range (`/t`)
 
 `pspy /r /pa /t 4 90000000 200000 /j t.txt > t4.txt`
 
-Teste les 2 Mo à partir de `$90000000` sur le nœud 4 de la carte. C'est l'adresse de la VRAM des TIP-VPU, d'après la notice Parsytec de la carte, p. 6 (notes §18.28). L'exploration se fait d'abord, comme d'habitude : la carte sort en entier, puis viennent les lignes `# memoire`. Le numéro du nœud est celui de la carte de `pspy`. Avec `/d`, la ligne `# dsc : noeud pspy N = processeur 1100` le donne pour un maître.
+Tests the 2 MB from `$90000000` on node 4 of the map. This is the address of the TIP-VPU's VRAM, according to Parsytec's notice for the board, p. 6 (notes §18.28). The exploration is done first, as usual: the whole map is printed, then come the `# memoire` lines. The node number is the one in `pspy`'s map. With `/d`, the line `# dsc : noeud pspy N = processeur 1100` gives it for a master.
 
-**Comment ça marche.** Aucun programme n'est chargé sur le nœud.
-- `pspy` arrête le nœud, qui se remet en attente de boot (comme pour le reset `/pa`).
-- Son parent lui passe les octets tels quels. `pspy` écrit et lit alors la mémoire du nœud avec les commandes du protocole de boot (poke et peek).
-- Un nœud en attente de boot répond à un peek par le mot lu, sans longueur devant. Le routeur du parent prend les 2 premiers octets reçus pour la longueur d'un paquet. `pspy` écrit donc d'abord, en `$80000070`, un mot d'en-tête qui contient cette longueur, puis lit cet en-tête suivi des mots voulus. Le parent renvoie le tout au PC en un seul paquet.
+**How it works.** No program is loaded on the node.
+- `pspy` stops the node, which goes back to waiting for a boot (as for the `/pa` reset).
+- Its parent passes the bytes on as they are. `pspy` then writes and reads the node's memory with the boot protocol commands (poke and peek).
+- A node waiting for a boot answers a peek with the word read, with no length in front. The parent's router takes the first 2 bytes received as the length of a packet. So `pspy` first writes, at `$80000070`, a header word holding this length, then reads this header followed by the wanted words. The parent sends the whole lot back to the PC in a single packet.
 
-Tout cela est **déduit** des sources d'`ispy` (`check32.occ`) et vérifié sur le faux MC2 seulement. Le premier essai dira si ça marche sur la vraie machine.
+All of this is **deduced** from `ispy`'s sources (`check32.occ`) and checked on the fake MC2 only. The first trial will tell whether it works on the real machine.
 
-**Le test.** D'abord une lecture du premier mot. Ensuite deux passes : écriture de toute la plage, puis relecture. La 2e passe écrit le complément de la 1re, pour que chaque bit passe par 0 et par 1. Le motif dépend de l'adresse et il est brouillé : un repliement se reconnaît (la plage est plus grande que la mémoire réelle, la fin de la plage retombe sur le début), et un bit collé ne se confond pas avec un repliement. La plage est effacée.
+**The test.** First a read of the first word. Then two passes: write the whole range, then read it back. The 2nd pass writes the complement of the 1st, so that every bit goes through 0 and 1. The pattern depends on the address and is scrambled: wrap-around can be recognised (the range is larger than the real memory, the end of the range falls back on the start), and a stuck bit is not mistaken for wrap-around. The range is erased.
 
-**Durée (estimation) :** 2 Mo font environ 20 Mo d'échanges sur le lien de la B004, soit une à quelques minutes sous DOS. Un point s'affiche à l'écran tous les 64 Ko.
+**Duration (estimate):** 2 MB means about 20 MB of exchanges on the B004 link, i.e. one to a few minutes under DOS. A dot is printed on screen every 64 KB.
 
-**Les lignes `# memoire`** (sortie standard, et journal `/j` s'il est donné) :
+**The `# memoire` lines** (standard output, and the `/j` log if given):
 
 ```
 # memoire : noeud 4, 90000000 a 901FFFFC (2048 Ko), 2 passes
@@ -86,66 +90,68 @@ Tout cela est **déduit** des sources d'`ispy` (`check32.occ`) et vérifié sur 
 # memoire : noeud 4 arrete ; relancer pspy /r /pa avant tout autre essai
 ```
 
-En cas de problème, à la place de la ligne `bon` :
-- `# memoire faux : ADR lu X attendu Y (passe P) : bits faux B` : mot faux (16 lignes au plus) ;
-- `... : valeur ecrite en ADR2, repliement ?` : on relit en ADR ce qui a été écrit en ADR2. La mémoire réelle est sans doute plus petite que la plage ;
-- `# memoire : N lectures fausses sur M (...), bits faux B`, puis `dont K repliements` le cas échéant ;
-- `# memoire : pas de reponse a la lecture de ADR (bus bloque ? carte absente ?)` : le nœud ne répond plus. Sur une VPU **sans carte fille VRAM**, c'est peut-être ce qui arrive (déduit) ;
-- `# memoire : ecriture bloquee vers le noeud N, paquet de ADR a ADR2` : même chose, pendant l'écriture.
+(memory: node 4, ... 2 passes; good, 524288 words; node 4 stopped, run pspy /r /pa again before any other trial.)
 
-Après une absence de réponse, le nœud et le chemin vers lui sont bloqués. Il faut tout remettre à zéro (`pspy /r /pa`, ou le NCM).
+If there is a problem, instead of the `bon` (good) line:
+- `# memoire faux : ADR lu X attendu Y (passe P) : bits faux B`: wrong word, read X expected Y, wrong bits B (16 lines at most);
+- `... : valeur ecrite en ADR2, repliement ?`: ADR reads back what was written at ADR2 (wrap-around?). The real memory is probably smaller than the range;
+- `# memoire : N lectures fausses sur M (...), bits faux B` (N wrong reads out of M), then `dont K repliements` (of which K wrap-arounds) if any;
+- `# memoire : pas de reponse a la lecture de ADR (bus bloque ? carte absente ?)`: no reply when reading ADR (bus stuck? board missing?), the node no longer replies. On a VPU **without a VRAM daughter board**, this may be what happens (deduced);
+- `# memoire : ecriture bloquee vers le noeud N, paquet de ADR a ADR2`: the same, while writing (write stuck towards node N).
 
-**Refusé d'avance :**
-- une adresse sous `$80000074`. Les adresses `$00000000` à `$7FFFFFFF` sont des registres (le reset `0xC0` en fait partie), et le bas de la RAM interne tient les mots des liens et l'en-tête de `pspy` ;
-- la racine (le T800 de la B004), un C004, un transputer 16 bits.
+After a missing reply, the node and the path to it are stuck. Everything must be reset (`pspy /r /pa`, or the NCM).
 
-Code de sortie 1 si le test n'est pas bon, impossible, ou s'il s'est arrêté faute de réponse.
+**Refused up front:**
+- an address below `$80000074`. Addresses `$00000000` to `$7FFFFFFF` are registers (the `0xC0` reset is one of them), and the bottom of the internal RAM holds the link words and `pspy`'s header;
+- the root (the B004's T800), a C004, a 16-bit transputer.
 
-**Un nœud par appel.** Le nœud testé reste arrêté, et les nœuds placés derrière lui ne sont plus joignables. Pour tester les 3 maîtres, faire 3 appels, chacun précédé d'un `pspy /r /pa` si besoin. Ne pas utiliser `/t` avec `| mtest`.
+Exit code 1 if the test is not good, impossible, or stopped for lack of a reply.
 
-## La sortie
+**One node per call.** The node tested stays stopped, and the nodes behind it can no longer be reached. To test the 3 masters, make 3 calls, each preceded by a `pspy /r /pa` if needed. Do not use `/t` with `| mtest`.
 
-Une ligne par transputer, comme `ispy`. En mode `/pa`, elle finit par une lettre, juste avant le résultat de mtest :
+## The output
+
+One line per transputer, like `ispy`. In `/pa` mode, it ends with a letter, just before the mtest result:
 
 ```
 ... ] p 2044K,4
 ```
 
-Le format `RAM,cycle` se lit « taille de la plage, cycles par accès ». `4K,1 2044K,4` veut dire 4 Ko à 1 cycle, puis 2044 Ko à 4 cycles.
+The `RAM,cycle` format reads "size of the range, cycles per access". `4K,1 2044K,4` means 4 KB at 1 cycle, then 2044 KB at 4 cycles.
 
-Les lignes qui commencent par `#` sur la sortie standard sont des messages de `pspy`. `mtest` ne les prend pas pour des transputers, mais il les recopie dans sa propre sortie avec un `#` de plus devant (`## dsc : ...`) : c'est ce que fait le `lex()` des sources 3.23 de wotug et de philpem.
+Lines starting with `#` on standard output are messages from `pspy`. `mtest` does not take them for transputers, but copies them to its own output with one more `#` in front (`## dsc : ...`): this is what the `lex()` of wotug's 3.23 sources and of philpem's does.
 
-La vitesse du lien de boot s'écrit avec 2 décimales : `1.80M`, ou `850k` sous 1 Mo/s. `mtest` la relit sans problème. **On ne sait pas encore si l'`ispy` 2.33 mesure vraiment plus finement** ou s'il affiche seulement plus de décimales (voir « Questions pour Duncan »).
+The boot link speed is written with 2 decimals: `1.80M`, or `850k` below 1 MB/s. `mtest` reads it back without problems. **We do not know yet whether `ispy` 2.33 really measures more finely** or only prints more decimals (see "Questions for Duncan").
 
-### Les lettres
+### The letters
 
-Elles sont **mesurées** : un transputer ne dit pas qui a fait sa carte, et le registre `0xC0` ne se lit pas. `pspy` essaie donc le reset et regarde si le voisin a été remis à zéro.
+They are **measured**: a transputer does not say who made its board, and the `0xC0` register cannot be read. So `pspy` tries the reset and looks whether the neighbour was reset.
 
-- `p` : le reset par le registre de ce nœud a remis un voisin à zéro pendant cet appel. C'est une preuve que le registre `0xC0` marche (carte Parsytec).
-- `i` : un reset a été essayé et le voisin tourne toujours (un périmé répond encore par un numéro, ou le programme témoin répond encore). Carte INMOS, ou reset Parsytec qui ne marche pas comme prévu.
-- `-` : non testé. C'est toujours le cas de la racine (la B004). C'est aussi le cas d'un nœud qui n'avait, au moment de ses sondes, ni voisin périmé ni voisin en attente de boot.
+- `p`: the reset through this node's register reset a neighbour during this call. This proves the `0xC0` register works (Parsytec board).
+- `i`: a reset was tried and the neighbour is still running (a stale node still replies with a number, or the witness program still replies). INMOS board, or a Parsytec reset that does not work as expected.
+- `-`: not tested. This is always the case for the root (the B004). It is also the case for a node that had, at the time of its probes, neither a stale neighbour nor a neighbour waiting for a boot.
 
-Les lignes de C004 n'ont pas de lettre. Sans `/pa`, il n'y a pas de lettre non plus.
+C004 lines have no letter. Without `/pa`, there is no letter either.
 
-**Si presque tous les nœuds du MC2 sortent `i`**, le reset `0xC0` ne marche pas comme on l'a supposé. L'une des trois hypothèses est fausse :
+**If nearly all the MC2 nodes show `i`**, the `0xC0` reset does not work as assumed. One of the three hypotheses is wrong:
 
-- H1 : un nœud arrêté accepte un poke de son parent à l'adresse `0xC0`, et ce poke atteint le registre matériel ;
-- H2 : le reset du lien `l` atteint le voisin relié par le lien `l` ;
-- H3 : la séquence 0, 1, 2, 3, `1 << l` ne remet pas à zéro les voisins des autres liens au passage.
+- H1: a stopped node accepts a poke from its parent at address `0xC0`, and this poke reaches the hardware register;
+- H2: the reset of link `l` reaches the neighbour connected through link `l`;
+- H3: the sequence 0, 1, 2, 3, `1 << l` does not reset the neighbours on the other links along the way.
 
-Tout est déduit des sources d'Helios et du manuel du NCM, rien n'est confirmé. C'est justement ce que l'essai doit montrer.
+Everything is deduced from the Helios sources and the NCM manual, nothing is confirmed. That is exactly what the trial must show.
 
-**Sur H3, une différence avec Helios (déduit, à confirmer).** Helios écrit les cinq valeurs coup sur coup, en quelques dixièmes de µs. `pspy` les envoie par le lien, depuis le parent du nœud, dans un seul paquet : entre deux valeurs il s'écoule quelques µs (9 octets à la vitesse du lien). Le routeur du parent passe ce paquet en deux morceaux de 32 octets au plus ; `pspy` s'arrange pour que la pause entre les deux morceaux (quelques dizaines de µs) tombe pendant que le registre vaut 0. Si le registre remet à zéro dès qu'un bit est à 1, même quelques µs, les valeurs 1, 2 et 3 pourraient remettre à zéro les voisins des liens 0 et 1 du nœud, dont parfois son parent. **Symptôme à surveiller :** `pspy : chargement rate du noeud N, relancer pspy` juste après des lignes `# reset Parsytec : noeud N ...` dans le journal `/j`, et une carte qui s'arrête au parent de N. Dans ce cas, H3 est fausse pour `pspy` : le signaler, ne pas insister.
+**On H3, a difference with Helios (deduced, to be confirmed).** Helios writes the five values back to back, in a few tenths of a µs. `pspy` sends them through the link, from the node's parent, in a single packet: a few µs pass between two values (9 bytes at link speed). The parent's router passes this packet in two pieces of 32 bytes at most; `pspy` arranges for the pause between the two pieces (a few tens of µs) to fall while the register is 0. If the register resets as soon as a bit is 1, even for a few µs, values 1, 2 and 3 could reset the neighbours on links 0 and 1 of the node, sometimes including its parent. **Symptom to watch for:** `pspy : chargement rate du noeud N, relancer pspy` (load failed for node N, run pspy again) right after `# reset Parsytec : noeud N ...` lines in the `/j` log, and a map that stops at N's parent. In that case, H3 is wrong for `pspy`: report it, do not insist.
 
-### Le programme témoin
+### The witness program
 
-Pour savoir si un reset a marché, il faut un voisin qui tourne avant le reset. Quand un nœud n'en a pas, `pspy` en crée un : un petit programme de 32 octets, écrit pour `pspy` et démarré sur un voisin en attente de boot. Il répond à la sonde d'un routeur par un numéro réservé (255), puis se remet en attente de boot. Le début du code reprend le programme de sonde d'`ispy` ; que l'instruction `rev` y donne bien le canal du lien de boot est **déduit** de ce programme, **à confirmer par l'essai**.
+To know whether a reset worked, you need a neighbour that is running before the reset. When a node has none, `pspy` creates one: a small 32-byte program, written for `pspy` and started on a neighbour waiting for a boot. It answers a router's probe with a reserved number (255), then goes back to waiting for a boot. The start of the code reuses `ispy`'s probe program; that the `rev` instruction there really gives the boot link channel is **deduced** from this program, **to be confirmed by the trial**.
 
-## Comparer avec un `.dsc` (`/d`)
+## Comparing with a `.dsc` (`/d`)
 
-`pspy /r /pa /d doom3x10.dsc [/u n] [/e]` compare le réseau trouvé au plan du fichier. Le plan est lu et routé comme le fait `ncmcfg`. L'hôte `10000` du fichier est l'entrée `n` (`/u`, 1 par défaut). Le voisin de la racine B004 doit être le processeur relié à cette entrée, par le lien physique prévu. Les autres entrées ne sont pas vues par `pspy`.
+`pspy /r /pa /d doom3x10.dsc [/u n] [/e]` compares the network found with the file's plan. The plan is read and routed as `ncmcfg` does. Host `10000` in the file is entry `n` (`/u`, 1 by default). The neighbour of the B004 root must be the processor connected to this entry, through the planned physical link. The other entries are not seen by `pspy`.
 
-Le rapport tient en lignes `# dsc` à la fin de la sortie standard. Les numéros sont ceux du `.dsc` ; un nœud trouvé qui ne correspond à aucun processeur du plan est nommé `pspy N` (son numéro dans la carte de `pspy`). Exemple (numéros inventés pour l'exemple) :
+The report is made of `# dsc` lines at the end of standard output. Numbers are those of the `.dsc`; a node found that matches no processor of the plan is named `pspy N` (its number in `pspy`'s map). Example (numbers made up for the example):
 
 ```
 # dsc : noeud pspy 1 = processeur 17
@@ -158,68 +164,70 @@ Le rapport tient en lignes `# dsc` à la fin de la sortie standard. Les numéros
 # dsc : 32/33 processeurs, 68/71 liaisons conformes
 ```
 
-- `# dsc : noeud pspy N = processeur M` : correspondance trouvée.
-- `# dsc manque` : une liaison prévue n'est pas là (la ligne `hote - 17 L0` concerne le lien de la racine).
-- `# dsc autre lien` : la liaison existe, mais sur un autre lien que prévu.
-- `# dsc en trop` : une liaison trouvée n'est pas dans le plan (`pspy N` : nœud trouvé hors du plan).
-- `# dsc absent` : un processeur du plan n'a pas été atteint.
-- `# dsc non verifie` : une autre entrée utilisateur du plan, que `pspy` ne peut pas voir.
-- La dernière ligne est le bilan.
+- `# dsc : noeud pspy N = processeur M`: match found (pspy node N = processor M).
+- `# dsc manque` (missing): a planned connection is not there (the line `hote - 17 L0` concerns the root's link).
+- `# dsc autre lien` (other link): the connection exists, but on another link than planned (`prevu`, planned).
+- `# dsc en trop` (extra): a connection found is not in the plan (`pspy N`: node found outside the plan).
+- `# dsc absent`: a processor of the plan was not reached.
+- `# dsc non verifie` (not checked): another user entry of the plan, which `pspy` cannot see.
+- The last line is the summary (processors, connections matching).
 
-Le code de sortie est **1** s'il y a une différence, ou si le `.dsc` est illisible ou n'a pas l'entrée `/u` demandée (message `# dsc : ...`). Sinon 0. L'exploration reste affichée dans tous les cas.
+The exit code is **1** if there is a difference, or if the `.dsc` cannot be read or does not have the requested `/u` entry (message `# dsc : ...`). Otherwise 0. The exploration is printed in every case.
 
-## Messages et code de sortie 1
+## Messages and exit code 1
 
-- `pspy : chargement rate du noeud N, relancer pspy` (sur la sortie d'erreur), code de sortie **1**. Un chargement a raté pendant le mode `/pa`. Les nœuds trouvés jusque-là sont écrits. Il suffit de relancer `pspy /r /pa`.
-- `pspy : plus de 254 transputers, /pa impossible` : voir plus haut.
-- La marque de session vient de l'horloge. Deux appels séparés d'exactement un multiple de 255 secondes ont la même marque et peuvent se confondre. C'est rare ; relancer règle le problème.
+- `pspy : chargement rate du noeud N, relancer pspy` (load failed for node N, run pspy again; on standard error), exit code **1**. A load failed during `/pa` mode. The nodes found so far are written. Just run `pspy /r /pa` again.
+- `pspy : plus de 254 transputers, /pa impossible`: see above.
+- The session mark comes from the clock. Two calls exactly a multiple of 255 seconds apart have the same mark and can be confused. This is rare; running again fixes it.
 
-### Risques connus (déduits, à surveiller)
+### Known risks (deduced, to watch)
 
-- Avant d'être remis à zéro, un nœud périmé sondé sur son lien de boot **relaie** les octets de la sonde vers son ancien chemin. S'ils atteignent un nœud en attente de boot, celui-ci peut se retrouver au milieu d'une commande de boot. Rarement, cela laisse un nœud à moitié démarré. Le message « chargement rate » apparaît alors, et relancer `pspy` règle le problème. Ce risque existe déjà avec `ispy`.
-- Réseau mixte : un nœud sans registre `0xC0` (carte INMOS) à côté de nœuds périmés. Les liens que `pspy` ne peut pas vérifier restent non reliés (`...` dans la carte). Il ne les remet jamais à zéro, par prudence. La carte peut alors être incomplète sans que ce soit une panne.
+- Before being reset, a stale node probed on its boot link **relays** the probe bytes along its old path. If they reach a node waiting for a boot, that node may end up in the middle of a boot command. Rarely, this leaves a half-booted node. The « chargement rate » message then appears, and running `pspy` again fixes it. This risk already exists with `ispy`.
+- Mixed network: a node without the `0xC0` register (INMOS board) next to stale nodes. The links `pspy` cannot check stay unconnected (`...` in the map). It never resets them, out of caution. The map may then be incomplete without this being a fault.
 
-### Ce que `pspy` ne fait jamais
+### What `pspy` never does
 
-- Il n'envoie jamais le reset `0xC0` à la racine (le T800 de la B004).
-- Il ne remet jamais à zéro un lien qui mène à un de nos nœuds vérifié, ni un lien C004 ou à moitié connecté. Une boucle du réseau (le tore de DOOM3X10) n'est donc pas coupée.
-- Nuance : un lien « moi-même » (le nœud se voit sur un autre de ses liens) **est** remis à zéro, car ce peut être un relais (un nœud périmé qui renvoie la sonde). Si c'est vraiment un câble qui relie deux liens du même nœud, ce nœud se remet peut-être lui-même à zéro ; il est alors arrêté et va être rechargé, donc sans dommage (déduit).
-- Il ne met jamais le bit 4 du registre (reset du G300).
+- It never sends the `0xC0` reset to the root (the B004's T800).
+- It never resets a link leading to one of our checked nodes, nor a C004 link or a half-connected one. A loop in the network (DOOM3X10's torus) is therefore not cut.
+- Nuance: a "myself" link (the node sees itself on another of its links) **is** reset, because it may be a relay (a stale node sending the probe back). If it really is a cable connecting two links of the same node, this node may reset itself; it is then stopped and will be reloaded, so no harm done (deduced).
+- It never sets bit 4 of the register (G300 reset).
 
-## L'essai à faire
+## The trial to run
 
-Chaque appel écrit dans **son propre fichier** (`>` écrase le fichier précédent).
+Each call writes to **its own file** (`>` overwrites the previous file).
 
-0. **Configurer le NCM d'abord**, comme d'habitude : `ncmcfg doom3x10.dsc` (avec `-l 3` ou `SET NCMCFG=-l 3` sur la B004, et le câble ConfigIn remis si besoin). Le premier appel qui suit est alors vraiment un premier appel, sur un réseau neuf.
-1. Sans `/pa`, deux fois de suite : `pspy /r /i > a1.txt`, puis `pspy /r /i > a2.txt`. On doit voir le symptôme : `a1.txt` complet, et dans `a2.txt` seul le premier nœud répond.
-2. Avec `/pa`, deux fois de suite : `pspy /r /pa /i /j j1.txt > b1.txt`, puis `pspy /r /pa /i /j j2.txt > b2.txt`. Les lettres de `b1.txt` et `b2.txt` disent si le reset marche ; `j1.txt` et `j2.txt` gardent la trace.
+0. **Configure the NCM first**, as usual: `ncmcfg doom3x10.dsc` (with `-l 3` or `SET NCMCFG=-l 3` on the B004, and the ConfigIn cable put back if needed). The first call after that is then really a first call, on a fresh network.
+1. Without `/pa`, twice in a row: `pspy /r /i > a1.txt`, then `pspy /r /i > a2.txt`. You should see the symptom: `a1.txt` complete, and in `a2.txt` only the first node replies.
+2. With `/pa`, twice in a row: `pspy /r /pa /i /j j1.txt > b1.txt`, then `pspy /r /pa /i /j j2.txt > b2.txt`. The letters in `b1.txt` and `b2.txt` tell whether the reset works; `j1.txt` and `j2.txt` keep the trace.
 3. `pspy /r /pa | mtest > m.txt`
-4. `pspy /r /pa /d doom3x10.dsc /j j3.txt > d.txt` (le NCM est déjà configuré par l'étape 0 : inutile de refaire `ncmcfg`).
-5. VRAM des maîtres, un appel par maître. Le numéro N vient de `d.txt` (`# dsc : noeud pspy N = processeur 1100`, puis 1200, 1300) :
-   - `pspy /r /pa /t N 90000000 200000 /j t1.txt > v1.txt` pour 1100, puis la même chose avec `t2.txt`/`v2.txt` et `t3.txt`/`v3.txt` pour 1200 et 1300 ;
-   - commencer par une VPU **qui a sa carte VRAM**, et faire celle sans carte en dernier, puisqu'elle risque de tout bloquer ;
-   - si une ligne `pas de reponse` sort, noter quelle VPU c'était.
+4. `pspy /r /pa /d doom3x10.dsc /j j3.txt > d.txt` (the NCM is already configured by step 0: no need to run `ncmcfg` again).
+5. VRAM of the masters, one call per master. Number N comes from `d.txt` (`# dsc : noeud pspy N = processeur 1100`, then 1200, 1300):
+   - `pspy /r /pa /t N 90000000 200000 /j t1.txt > v1.txt` for 1100, then the same with `t2.txt`/`v2.txt` and `t3.txt`/`v3.txt` for 1200 and 1300;
+   - start with a VPU **that has its VRAM board**, and do the one without a board last, since it may hang everything;
+   - if a `pas de reponse` (no reply) line comes out, note which VPU it was.
 
-**Sous DOS, `>` ne redirige pas la sortie d'erreur.** Avec `/i`, la trace (`# reset Parsytec : noeud 5 lien 2`, `# lien ...`, `# temoin ...`, `# lettre noeud ...`) défile aussi à l'écran ; c'est `/j` qui la garde dans un fichier. Plus besoin de photos, sauf pour un message qui ne serait pas dans les fichiers.
+**Under DOS, `>` does not redirect standard error.** With `/i`, the trace (`# reset Parsytec : noeud 5 lien 2`, `# lien ...`, `# temoin ...`, `# lettre noeud ...`) also scrolls on screen; `/j` is what keeps it in a file. No more need for photos, except for a message that would not be in the files.
 
-### Ce qu'il faut renvoyer
+### What to send back
 
-- `a1.txt`, `a2.txt`, `b1.txt`, `b2.txt`, `m.txt` et `d.txt` ;
-- les journaux `j1.txt`, `j2.txt` et `j3.txt` ;
-- `v1.txt` à `v3.txt` et `t1.txt` à `t3.txt` (étape 5), avec, pour chaque maître, s'il a sa carte VRAM ;
-- le message d'erreur exact, s'il y en a un, à quelle étape, et si le programme a rendu la main ou non (une photo suffit pour ce qui ne serait pas dans les fichiers).
+- `a1.txt`, `a2.txt`, `b1.txt`, `b2.txt`, `m.txt` and `d.txt`;
+- the logs `j1.txt`, `j2.txt` and `j3.txt`;
+- `v1.txt` to `v3.txt` and `t1.txt` to `t3.txt` (step 5), with, for each master, whether it has its VRAM board;
+- the exact error message, if any, at which step, and whether the program returned or not (a photo is enough for whatever is not in the files).
 
-### Questions pour Duncan
+### Questions for Duncan
 
-- Une ligne de sortie d'`ispy233` et une d'`ispy323` **sur le même réseau**. Elles diront si la 2.33 mesure la vitesse des liens plus finement, ou si elle l'affiche seulement avec plus de décimales. Le 3.23 calcule `256e6 / N`, avec N un compteur de 16 bits ; si la 2.33 mesure autrement, les décimales de `pspy` ne sont pas plus justes. En attendant, seul le format a changé.
-- Le résultat de l'essai : H1, H2 et H3 tiennent-elles ? En particulier, y a-t-il un « chargement rate » juste après des lignes « reset Parsytec » (H3, plus haut) ?
+- One output line from `ispy233` and one from `ispy323` **on the same network**. They will tell whether 2.33 measures link speed more finely, or only prints it with more decimals. 3.23 computes `256e6 / N`, with N a 16-bit counter; if 2.33 measures differently, `pspy`'s decimals are not more accurate. Meanwhile, only the format has changed.
+- The result of the trial: do H1, H2 and H3 hold? In particular, is there a « chargement rate » right after « reset Parsytec » lines (H3, above)?
 
-## Compilation
+## Building
 
-`make check-pspy` à la racine du dépôt lance les tests sous Linux (faux MC2). Les exécutables DOS sont construits avec OpenWatcom et rangés dans `build/pspy/` (`pspy.exe`, `mtest.exe`).
+`make check-pspy` at the root of the repository runs the tests under Linux (fake MC2). The DOS executables are built with OpenWatcom and placed in `build/pspy/` (`pspy.exe`, `mtest.exe`).
 
 ## Licence
 
-Ce dossier n'est **pas** sous la licence MIT du dépôt. Les fichiers importés gardent leurs conditions d'origine : usage libre tant que les crédits restent intacts, et toute modification d'`mtest` doit être diffusée avec ses sources. Voir `NOTICE`.
+This folder is **not** under the repository's MIT licence. The imported files keep their original terms: free use as long as the credits stay intact, and any modification of `mtest` must be distributed with its sources. See `NOTICE`.
 
-Crédits : Andy Rabagliati (INMOS), auteur d'ispy et mtest ; Jeremy Thorp ; Christoph Niemann ; INMOS Limited ; John Snowdon, adaptation à Linux 3.x ; Philip Pemberton (philpem), dépôt https://github.com/philpem/INMOS-ispy au commit `1775a3c`. Seuls les fichiers ajoutés qui portent la ligne « Licence MIT (voir ../ncmcfg/LICENSE) » sont sous licence MIT.
+Credits: Andy Rabagliati (INMOS), author of ispy and mtest; Jeremy Thorp; Christoph Niemann; INMOS Limited; John Snowdon, Linux 3.x port; Philip Pemberton (philpem), repository https://github.com/philpem/INMOS-ispy at commit `1775a3c`. Only the added files carrying the line "Licence MIT (voir ../ncmcfg/LICENSE)" are under the MIT licence.
+
+The "notes §…" references point to the DOOM porting notes (see the [top-level README](../../README.md)).

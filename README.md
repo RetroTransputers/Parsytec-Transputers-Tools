@@ -1,40 +1,42 @@
 # Parsytec-Transputers-Tools
 Tools Parsytec Transputer Hardware (Multicluster 2...)
 
-Outils pour les machines Parsytec à transputers (MultiCluster-2, gestionnaire de réseau NCM, carte GDS-II), écrits pour un MultiCluster-2/32 sous Helios 1.31 avec une carte hôte B004 ou B008 dans un PC sous DOS. Ils sont nés du portage de DOOM sur ce MC2 ([doom-transputer](https://github.com/cdeletre/doom-transputer)) et vivent maintenant ici.
+*Version française : [LISEZMOI.md](LISEZMOI.md)*
 
-## Contenu
+Tools for Parsytec transputer machines (MultiCluster-2, NCM network configuration manager, GDS-II board), written for a MultiCluster-2/32 under Helios 1.31 with a B004 or B008 host board in a PC running DOS. They were born from the DOOM port to this MC2 ([doom-transputer](https://github.com/cdeletre/doom-transputer)) and now live here.
 
-| Dossier | Outil |
+## Contents
+
+| Folder | Tool |
 |---|---|
-| [`tools/ncmcfg`](tools/ncmcfg) | `ncmcfg` : configure le réseau du MC2/32 par le lien Config In du NCM, depuis un fichier `.dsc` (DOS, Windows, Helios). Vérifie (`-c`) et relit (`-r`) la configuration, gère les ponts entre NCU (`-p`). `dsc2rm` : du `.dsc` à la carte de ressources Helios (`.rm`). |
-| [`tools/pspy`](tools/pspy) | `pspy` : l'`ispy` / `mtest` d'INMOS (version de philpem) pour DOS, avec un mode Parsytec (`/pa`) qui remet à zéro les nœuds du MC2. Compare le réseau trouvé avec un `.dsc` (`/d`) et teste une plage d'adresses (`/t`). |
-| [`tools/g300mire`](tools/g300mire) | Mire de test du G300 de la GDS-II (640×480, 8 bits) et mesure de la fréquence de VSYNC. |
-| [`tools/helios-rm`](tools/helios-rm) | Carte de ressources Helios de test pour le MC2 depuis une B008. |
-| [`tools/tdis`](tools/tdis) | Désassembleur transputer minimal (`tdis.py`) et annotation des appels de bibliothèque Helios (`hannot.py`). |
-| [`docs`](docs) | Démarrage du NCM et configuration du réseau (`MC2-boot-config.md`), manuel des outils Parsytec sous Helios 1.31, convertisseur INMOS ↔ UniLink. |
+| [`tools/ncmcfg`](tools/ncmcfg) | `ncmcfg`: configures the MC2/32 network through the NCM's Config In link, from a `.dsc` file (DOS, Windows, Helios). Checks (`-c`) and reads back (`-r`) the configuration, handles bridges between NCUs (`-p`). `dsc2rm`: from `.dsc` to Helios resource map (`.rm`). |
+| [`tools/pspy`](tools/pspy) | `pspy`: INMOS `ispy` / `mtest` (philpem's version) for DOS, with a Parsytec mode (`/pa`) that resets the MC2 nodes. Compares the network found with a `.dsc` (`/d`) and tests an address range (`/t`). |
+| [`tools/g300mire`](tools/g300mire) | Test pattern for the GDS-II's G300 (640×480, 8 bits) and VSYNC frequency measurement. |
+| [`tools/helios-rm`](tools/helios-rm) | Test Helios resource map for the MC2 from a B008. |
+| [`tools/tdis`](tools/tdis) | Minimal transputer disassembler (`tdis.py`) and annotation of Helios library calls (`hannot.py`). |
+| [`docs`](docs) | NCM boot and network configuration (`MC2-boot-config.md`), manual of the Parsytec tools under Helios 1.31, INMOS ↔ UniLink converter (in French). |
 
-Chaque outil a son README : options, essais conseillés, points non vérifiés sur le vrai matériel.
+Each tool has its README (in English) and its LISEZMOI (in French): options, recommended trials, points not checked on the real hardware. The programs' messages are in French.
 
-## Construire et tester
+## Building and testing
 
-Sous Linux, avec `gcc`. Les exécutables DOS et Windows demandent OpenWatcom (`wcl`, `wcl386`).
+Under Linux, with `gcc`. The DOS and Windows executables need OpenWatcom (`wcl`, `wcl386`).
 
 ```bash
-make check          # tout
-make check-ncmcfg   # ncmcfg et dsc2rm : tests, faux NCM, syntaxe Helios, exe DOS / Windows
-make check-pspy     # pspy : tests sur un faux MC2, exe DOS
-make check-mire     # mire G300 sur un G300 simulé
+make check          # everything
+make check-ncmcfg   # ncmcfg and dsc2rm: tests, fake NCM, Helios syntax, DOS / Windows exes
+make check-pspy     # pspy: tests on a fake MC2, DOS exe
+make check-mire     # G300 pattern on a simulated G300
 ```
 
-Les exécutables sont rangés dans `build/ncmcfg/` et `build/pspy/`. La version Helios de `ncmcfg` et la mire se compilent sous Helios (voir leur README).
+The executables are placed in `build/ncmcfg/` and `build/pspy/`. The Helios version of `ncmcfg` and the pattern are compiled under Helios (see their README).
 
-## Notes de référence
+## Reference notes
 
-Les sources et les commentaires renvoient souvent à des « notes §17… » ou « notes §18… ». Ce sont les notes du portage de DOOM (`docs/DOOM-transputer-port-notes.md` du dépôt doom-transputer) : faits matériels, pages des manuels Parsytec et INMOS, essais sur la machine. Elles restent dans ce dépôt-là, et les sections récentes n'y sont pas encore publiées. Chaque README donne aussi ses sources directes (pages des manuels).
+Sources and comments often refer to "notes §17…" or "notes §18…". These are the DOOM porting notes (`docs/DOOM-transputer-port-notes.md` in the doom-transputer repository, in French): hardware facts, pages of the Parsytec and INMOS manuals, trials on the machine. They stay in that repository, and the recent sections are not published there yet. Each README also gives its direct sources (manual pages).
 
 ## Licences
 
-- `tools/ncmcfg`, `tools/g300mire` : licence MIT, fichier `LICENSE` de chaque dossier.
-- `tools/pspy` : **pas entièrement sous MIT**. Les fichiers repris d'ispy / mtest gardent les conditions de leurs auteurs (crédits conservés, sources distribuées avec toute modification) ; voir [`tools/pspy/NOTICE`](tools/pspy/NOTICE). Les fichiers ajoutés pour pspy sont sous MIT.
-- `tools/tdis`, `tools/helios-rm`, `docs` : licence MIT, mêmes termes que [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).
+- `tools/ncmcfg`, `tools/g300mire`: MIT licence, `LICENSE` file in each folder.
+- `tools/pspy`: **not entirely MIT**. The files taken from ispy / mtest keep their authors' terms (credits kept, sources distributed with any modification); see [`tools/pspy/NOTICE`](tools/pspy/NOTICE). The files added for pspy are MIT.
+- `tools/tdis`, `tools/helios-rm`, `docs`: MIT licence, same terms as [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).

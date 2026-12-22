@@ -1,41 +1,47 @@
-# ncmcfg : configurer le réseau d'un MultiCluster-2 par ConfigIn
+# ncmcfg: configuring a MultiCluster-2 network through ConfigIn
 
-`ncmcfg` lit un fichier `.dsc` Parsytec et configure en une fois le réseau d'un MC2/32 par le gestionnaire de réseau (NCM 3.0). Il passe par le lien **Config In**, en mode « non interactif » du NCM (manuel NCM p. 71-73, notes §18.1). C'est l'équivalent de ce que l'on fait à la main dans MTOOL, canal par canal, mais sans la « sonnerie » d'une entrée utilisateur, qui échoue avec `saconfig` / `hconfig` (notes §18.4).
+*Version française : [LISEZMOI.md](LISEZMOI.md)*
 
-Séquence envoyée : ouverture (`#54494E49`, le NCM renvoie sa version), remise à zéro des NCU (14, sauf `-k`), connexions (11), réservation des processeurs (17), fermeture (99). Sous DOS, l'outil ne touche au reset de la carte hôte qu'avec `-l` (relais, voir plus bas), et jamais à l'analyse.
+`ncmcfg` reads a Parsytec `.dsc` file and configures the network of an MC2/32 in one go through the network configuration manager (NCM 3.0). It goes through the **Config In** link, in the NCM's "non-interactive" mode (NCM manual p. 71-73, notes §18.1). It is the equivalent of what you do by hand in MTOOL, channel by channel, but without the "ringing" of a user entry, which fails with `saconfig` / `hconfig` (notes §18.4).
 
-Licence MIT (voir `LICENSE`).
+Sequence sent: open (`#54494E49`, the NCM returns its version), reset of the NCUs (14, unless `-k`), connections (11), processor reservation (17), close (99). Under DOS, the tool only touches the host board's reset with `-l` (relay, see below), and never touches analyse.
+
+The program's messages are in French; this README quotes them as printed, with a translation.
+
+MIT licence (see `LICENSE`).
 
 ## Options
 
 ```
-ncmcfg [-v] [-n] [-c] [-r sortie.dsc] [-u n] [-x] [-p ponts] [-k] [-q] [-t ms] [-b adresse] [-l lien] [-j journal] [-h] [fichier.dsc]
-  (sans fichier : moniteur interactif du NCM)
-  -v      version du NCM seulement (aucune configuration)
-  -n      afficher le plan sans rien envoyer (demande un fichier .dsc)
-  -c      comparer la configuration du NCM au .dsc (lecture seule, voir plus bas)
-  -r f    relire la configuration du NCM et l'écrire en .dsc (voir plus bas)
-  -u n    utilisateur 1..8 (1)
-  -x      garder les liens exacts du fichier (sinon renumérotation pair/impair)
-  -p l    ponts câblés entre le NCU pair et le NCU impair, ex. 88-95 (voir plus bas)
-  -k      pas de remise à zéro (14)
-  -q      silencieux
-  -t ms   délai d'attente d'une réponse (5000)
-  -b adr  DOS : adresse d'E/S de la carte hôte B004/B008 (0x150)
-  -j f    journal du trafic du lien (tous les modes qui ouvrent le lien)
-  -h, -?  cette aide
-  -l n    lien du transputer relié à ConfigIn :
-            Helios : lien du transputer qui exécute ncmcfg, 0..3 (0)
-            DOS : lien du transputer de la carte hôte, 1..3 ; charge un relais
-            (B004 câblée pour boot_ncm -l 3 : -l 3). Sans -l, l'adaptateur
-            du PC doit être relié directement à ConfigIn.
+ncmcfg [-v] [-n] [-c] [-r out.dsc] [-u n] [-x] [-p bridges] [-k] [-q] [-t ms] [-b address] [-l link] [-j log] [-h] [file.dsc]
+  (no file: interactive NCM monitor)
+  -v      NCM version only (no configuration)
+  -n      show the plan without sending anything (needs a .dsc file)
+  -c      compare the NCM configuration with the .dsc (read only, see below)
+  -r f    read back the NCM configuration and write it as a .dsc (see below)
+  -u n    user 1..8 (1)
+  -x      keep the file's exact links (otherwise even/odd renumbering)
+  -p l    bridges cabled between the even NCU and the odd NCU, e.g. 88-95 (see below)
+  -k      no reset (14)
+  -q      quiet
+  -t ms   timeout for a reply (5000)
+  -b adr  DOS: I/O address of the B004/B008 host board (0x150)
+  -j f    log of the link traffic (every mode that opens the link)
+  -h, -?  this help
+  -l n    link of the transputer connected to ConfigIn:
+            Helios: link of the transputer running ncmcfg, 0..3 (0)
+            DOS: link of the host board's transputer, 1..3; loads a relay
+            (B004 wired for boot_ncm -l 3: -l 3). Without -l, the PC
+            adapter must be connected directly to ConfigIn.
 ```
 
-Codes de sortie : 0 réussite, 1 fichier, plan ou options, 2 lien ou NCM (carte absente, pas de réponse, refus, version invalide), 3 écarts trouvés par `-c`.
+(The help printed by the program is in French.)
 
-Le fichier `.dsc` commence par deux lignes de commentaire ; les lignes vides avant elles ne comptent pas (8 des 10 fichiers de Duncan en ont une).
+Exit codes: 0 success, 1 file, plan or options, 2 link or NCM (no board, no reply, refusal, invalid version), 3 differences found by `-c`.
 
-**Plusieurs entrées utilisateur (ajout de `ncmcfg`, absent des outils Parsytec).** L'hôte `10000` est relié à l'entrée donnée par `-u`. Les numéros `10001` à `10008` désignent explicitement les entrées 1 à 8 (NCU 0, canaux 64 à 71), chacune avec sa ligne `PROCESSOR` et un seul lien. Exemple, une chaîne USER1 – 0 – 1 – USER2 :
+The `.dsc` file starts with two comment lines; blank lines before them do not count (8 of Duncan's 10 files have one).
+
+**Several user entries (an `ncmcfg` addition, not in the Parsytec tools).** Host `10000` is connected to the entry given by `-u`. Numbers `10001` to `10008` name entries 1 to 8 explicitly (NCU 0, channels 64 to 71), each with its own `PROCESSOR` line and a single link. Example, a USER1 – 0 – 1 – USER2 chain:
 
 ```
 PROCESSOR 0 10000
@@ -45,229 +51,231 @@ LINK 10000 0, 0 0
 LINK 1 0, 10002 0
 ```
 
-Une même entrée ne peut servir deux fois (`10000` avec `-u 2` et `10002` : refusé). Avec plusieurs entrées, écrire des liens déjà compatibles (pair-pair, impair-impair, liens d'hôte pairs) et utiliser `-x` : la renumérotation automatique ne sait rendre paire qu'une liaison d'hôte par réseau et peut échouer. Avec un pont (`-p`), la liaison d'hôte restée impaire passe par le pont au lieu d'échouer. `-r` écrit la plus petite entrée relue en `10000` et les autres en `1000n`. `dsc2rm` ne relie à la racine Helios que le premier lien d'hôte du fichier. **Non vérifié sur la machine** : que le NCM accepte en opérateur une connexion sur l'entrée d'un autre utilisateur (déduit : c'est une connexion de commutateur comme une autre).
+An entry cannot be used twice (`10000` with `-u 2` and `10002`: refused). With several entries, write links that are already compatible (even-even, odd-odd, even host links) and use `-x`: automatic renumbering can only make one host link per network even, and may fail. With a bridge (`-p`), the host link left odd goes through the bridge instead of failing. `-r` writes the lowest entry read back as `10000` and the others as `1000n`. `dsc2rm` only connects the file's first host link to the Helios root. **Not checked on the machine**: that the NCM accepts, as operator, a connection on another user's entry (deduced: it is a switch connection like any other).
 
-Exemples pour DOOM dans `exemples/` (notes §18.24, §18.25) : `doom3x8.dsc` (3 blocs de 8, hôte sur le nœud 0) et `doom3x10.dsc` (USER1 – 1100 – 1200 – 1300 – USER2, 3 grappes de 10, nœuds 30-31 en pont, GDS-II en 1400), chacun produit par son script `gen_*.py`. `pont8.dsc` sert à essayer les ponts entre NCU (voir plus bas).
+Examples for DOOM in `exemples/` (notes §18.24, §18.25): `doom3x8.dsc` (3 blocks of 8, host on node 0) and `doom3x10.dsc` (USER1 – 1100 – 1200 – 1300 – USER2, 3 clusters of 10, nodes 30-31 as bridges, GDS-II as 1400), each produced by its `gen_*.py` script. `pont8.dsc` is for trying the bridges between NCUs (see below).
 
-Une version invalide (octets `0xFF`, majeure hors de 1..9) est fatale. Une version plausible autre que 3 donne seulement un avertissement.
+An invalid version (`0xFF` bytes, major outside 1..9) is fatal. A plausible version other than 3 only gives a warning.
 
-## Moniteur interactif
+## Interactive monitor
 
-`ncmcfg` sans fichier `.dsc` ouvre le moniteur du NCM (mot 13, comme `M` sous MTOOL) : l'écran du NCM, 80 × 25, est décodé puis recopié sur la console, et les touches sont transmises au NCM. Le menu du NCM s'affiche (`S` état des NCU, `U` processeurs, `X` canaux, `Q` quitter). `Q` rend le NCM à son état normal. **`F10`** quitte `ncmcfg` seul, sans `Q` : le NCM reste alors en mode interactif ; relancer `ncmcfg` puis taper `Q`. `Ctrl-C` fait de même.
+`ncmcfg` without a `.dsc` file opens the NCM monitor (word 13, like `M` under MTOOL): the NCM screen, 80 × 25, is decoded and copied to the console, and keys are passed to the NCM. The NCM menu is displayed (`S` NCU status, `U` processors, `X` channels, `Q` quit). `Q` returns the NCM to its normal state. **`F10`** quits `ncmcfg` alone, without `Q`: the NCM then stays in interactive mode; run `ncmcfg` again and type `Q`. `Ctrl-C` does the same.
 
-**Le moniteur n'a jamais été essayé sur un vrai NCM (livraison 2) ; pour les premiers essais, continuer à vérifier dans MTOOL (`M`, jamais `L` ; `S`, pages, `Q`).**
+**The monitor has never been tried on a real NCM (delivery 2); for the first trials, keep checking in MTOOL (`M`, never `L`; `S`, pages, `Q`).**
 
-Sous Helios, le moniteur n'existe pas (code 1).
+Under Helios, the monitor does not exist (code 1).
 
-Sans contact au bout de 3 s : « pas de contact avec le NCM », code 2. Sous DOS, sur une B004 câblée pour `boot_ncm -l 3`, il faut le relais : `ncmcfg -l 3`, ou une fois pour toutes `SET NCMCFG=-l 3`.
+With no contact after 3 s: « pas de contact avec le NCM » (no contact with the NCM), code 2. Under DOS, on a B004 wired for `boot_ncm -l 3`, the relay is needed: `ncmcfg -l 3`, or once and for all `SET NCMCFG=-l 3`.
 
-**Variable `NCMCFG`** : ses mots (séparés par des blancs ou des tabulations, 32 au plus, 255 caractères au plus) sont placés avant ceux de la ligne de commande, qui l'emportent. Un nom de fichier y est refusé. Vide ou faite de blancs, elle est ignorée.
+**`NCMCFG` variable**: its words (separated by spaces or tabs, 32 at most, 255 characters at most) are placed before those of the command line, which take precedence. A file name is refused there. Empty or made of blanks, it is ignored.
 
-**`-j fichier`** : journal du trafic du lien, une ligne par mot envoyé (`ms > mot`) et par groupe d'octets reçus (`ms < octets`), complet après `Q`, `F10` ou `Ctrl-C` ; sous DOS il est validé sur le disque à chaque touche envoyée (fonction 68h du DOS), ailleurs il est seulement vidé à chaque ligne. Le fichier du journal ne peut être ni le `.dsc` ni la sortie `-r` (code 1).
+**`-j file`**: log of the link traffic, one line per word sent (`ms > word`) and per group of bytes received (`ms < bytes`), complete after `Q`, `F10` or `Ctrl-C`; under DOS it is committed to disk at each key sent (DOS function 68h), elsewhere it is only flushed at each line. The log file can be neither the `.dsc` nor the `-r` output (code 1).
 
-## Les essais conseillés, dans l'ordre
+## Recommended trials, in order
 
-Sur une B004 câblée comme pour `boot_ncm -l 3`, sous DOS, après `boot_ncm` : ajouter `-l 3` à chaque commande.
+On a B004 wired as for `boot_ncm -l 3`, under DOS, after `boot_ncm`: add `-l 3` to every command.
 
-Essai du moniteur : `ncmcfg -j s.txt`, puis `S`, une page, puis `Q`, et renvoyer `s.txt` (le journal contient l'écran du NCM octet par octet).
+Monitor trial: `ncmcfg -j s.txt`, then `S`, one page, then `Q`, and send back `s.txt` (the log holds the NCM screen byte by byte).
 
-1. `ncmcfg -v` (B004 : `ncmcfg -l 3 -v`) : ouvre le mode non interactif et affiche la version. `NCM 3.0` est attendu. Rien n'est configuré. Si rien ne répond, vérifier le câble ConfigIn, que le NCM est démarré (`boot_ncm`), l'adresse `-b` et le lien `-l`.
-   - Sans `-l`, sur une B004 câblée pour `boot_ncm -l 3`, l'outil répond « ouverture : erreur d'entree-sortie sur le lien » au bout de 5 s (premier essai de Duncan, 2026-12-14) : les octets partent vers le lien 0 du transputer de la carte, que personne ne lit. Rien n'est envoyé au NCM.
-   - Avec `-l`, l'outil affiche d'abord « relais charge : lien 0 <-> lien 3 du transputer de la carte ». Si le NCM ne répond plus ensuite, alors qu'il répondait avant : le reset du transputer de la carte l'a peut-être réinitialisé (voir « Relais »). Relancer `boot_ncm` et le signaler.
-2. `ncmcfg -n fichier.dsc` : affiche la renumérotation des liens, les connexions par NCU et les processeurs réservés, sans rien envoyer. À relire.
-3. `ncmcfg fichier.dsc` : envoie la configuration. Ensuite, vérifier dans le moniteur du NCM, sous MTOOL, que les canaux sont ceux affichés à l'étape 2 :
-   - lancer MTOOL et `NCM.control` comme d'habitude, puis taper **`M`** (Start NCM monitor). **Jamais `L`** : `L` recharge le NCM et efface la configuration ;
-   - `S` (Show NCU status) : un écran par NCU et par niveau (lien, puis reset). Les paires `a <> b` doivent être celles des lignes `NCU 0 :` et `NCU 1 :` de l'étape 2, dans n'importe quel ordre et dans n'importe quel sens. Un `->` ou un `==` signale un problème ;
-   - `U` (processeurs) : ceux de la ligne `reserves :` en `USR 1` (ou l'utilisateur de `-u`) ;
-   - `X` (canaux) : les canaux des paires marqués occupés ;
-   - `Q` pour quitter. Seules `S`, `U`, `V`, `X` et `Q` sont sans effet sur la configuration.
-   - Charger MTOOL réinitialise le transputer de la B004 : c'est sans effet sur le NCM (constaté avec `-l 3`).
+1. `ncmcfg -v` (B004: `ncmcfg -l 3 -v`): opens non-interactive mode and prints the version. `NCM 3.0` is expected. Nothing is configured. If nothing replies, check the ConfigIn cable, that the NCM is started (`boot_ncm`), the `-b` address and the `-l` link.
+   - Without `-l`, on a B004 wired for `boot_ncm -l 3`, the tool answers « ouverture : erreur d'entree-sortie sur le lien » (open: I/O error on the link) after 5 s (Duncan's first trial, 2026-12-14): the bytes go to link 0 of the board's transputer, which nobody reads. Nothing is sent to the NCM.
+   - With `-l`, the tool first prints « relais charge : lien 0 <-> lien 3 du transputer de la carte » (relay loaded: link 0 <-> link 3 of the board's transputer). If the NCM then stops replying, while it replied before: the reset of the board's transputer may have reset it (see "Relay"). Run `boot_ncm` again and report it.
+2. `ncmcfg -n file.dsc`: shows the link renumbering, the connections per NCU and the reserved processors, without sending anything. Read it over.
+3. `ncmcfg file.dsc`: sends the configuration. Then check in the NCM monitor, under MTOOL, that the channels are those shown in step 2:
+   - start MTOOL and `NCM.control` as usual, then type **`M`** (Start NCM monitor). **Never `L`**: `L` reloads the NCM and erases the configuration;
+   - `S` (Show NCU status): one screen per NCU and per level (link, then reset). The `a <> b` pairs must be those of the `NCU 0 :` and `NCU 1 :` lines of step 2, in any order and either way round. A `->` or a `==` signals a problem;
+   - `U` (processors): those of the `reserves :` (reserved) line as `USR 1` (or the user given by `-u`);
+   - `X` (channels): the channels of the pairs marked busy;
+   - `Q` to quit. Only `S`, `U`, `V`, `X` and `Q` leave the configuration unchanged.
+   - Loading MTOOL resets the B004's transputer: this has no effect on the NCM (observed with `-l 3`).
 
-## Version DOS
+## DOS version
 
-L'exécutable `ncmcfg.exe` (DOS 16 bits, modèle large) est produit ici avec OpenWatcom v2 :
+The `ncmcfg.exe` executable (16-bit DOS, large model) is built here with OpenWatcom v2:
 
 ```
 make -C tools/ncmcfg dos     # -> build/ncmcfg/ncmcfg.exe
 ```
 
-`WATCOM` (défaut `~/opt/openwatcom`) désigne l'installation. Le code est compilé en C89 strict (`-za`), avertissements bloquants.
+`WATCOM` (default `~/opt/openwatcom`) points to the installation. The code is compiled as strict C89 (`-za`), warnings as errors.
 
-La couche C012 (`link_c012.c`, accès aux ports par `port_*`) parle au C012 de la carte hôte par scrutation (notes §18.9, guide IMS B008 tableau 7 p. 30) : données en `base+0` / `base+1`, état en `base+2` / `base+3` (bit 0). Au démarrage, elle écrit 0 dans `base+2` et `base+3` (interruptions coupées, comme `initC012`). Les délais sont mesurés avec `clock()` (pas de 55 ms). Si les deux registres d'état lisent `0xFF` (bus sans carte), l'outil s'arrête : « aucune carte a l'adresse 0x... », code 2.
+The C012 layer (`link_c012.c`, port access through `port_*`) talks to the host board's C012 by polling (notes §18.9, IMS B008 guide table 7 p. 30): data at `base+0` / `base+1`, status at `base+2` / `base+3` (bit 0). At start-up, it writes 0 to `base+2` and `base+3` (interrupts off, like `initC012`). Delays are measured with `clock()` (55 ms steps). If both status registers read `0xFF` (bus with no board), the tool stops: « aucune carte a l'adresse 0x... » (no board at address 0x...), code 2.
 
-### Relais (`-l`)
+### Relay (`-l`)
 
-Sur la B004, l'adaptateur du PC (C002) n'atteint que le lien 0 du transputer de la carte (cavalier « Link », manuel B004 §1.7). Quand ConfigIn est sur un autre lien de ce transputer, `ncmcfg -l n` fait comme `boot_ncm` : il passe par ce transputer.
-1. Il réinitialise le transputer de la carte (`doReset` du guide B008, annexe C : analyse à 0, reset à 1 puis à 0 ; registres `base+0x11` et `base+0x10`). Sur la B008, le C012 est réinitialisé en même temps (signal `Mod0Reset`, schéma p. 49).
-2. Il lui envoie par le lien 0 un paquet de démarrage de 70 octets (`relay.c`) : deux processus qui recopient octet par octet le lien 0 vers le lien n et le lien n vers le lien 0.
-3. Le protocole du NCM passe ensuite à travers ce relais, sans autre changement.
+On the B004, the PC adapter (C002) only reaches link 0 of the board's transputer ("Link" jumper, B004 manual §1.7). When ConfigIn is on another link of that transputer, `ncmcfg -l n` does what `boot_ncm` does: it goes through that transputer.
+1. It resets the board's transputer (`doReset` from the B008 guide, appendix C: analyse to 0, reset to 1 then 0; registers `base+0x11` and `base+0x10`). On the B008, the C012 is reset at the same time (`Mod0Reset` signal, schematic p. 49).
+2. It sends it through link 0 a 70-byte boot packet (`relay.c`): two processes that copy, byte by byte, link 0 to link n and link n to link 0.
+3. The NCM protocol then goes through this relay, with no other change.
 
-Le relais suit la convention de démarrage par lien du transputer (premier octet = longueur, code chargé à MemStart, Wptr = premier mot libre après le code, priorité basse ; annexe du jeu d'instructions et note technique 34 d'INMOS sur transputer.net). Il commence par déplacer son espace de travail (`ajw`), puis initialise les files de processus et les mots des liens, comme le programme de démarrage de la note 34. Il ne dépend ni de MemStart (T4 ou T8) ni de la taille du mot.
+The relay follows the transputer's boot-from-link convention (first byte = length, code loaded at MemStart, Wptr = first free word after the code, low priority; instruction set appendix and INMOS technical note 34 on transputer.net). It starts by moving its workspace (`ajw`), then initialises the process queues and the link words, like the boot program of note 34. It depends neither on MemStart (T4 or T8) nor on the word size.
 
-**Effet du reset sur le NCM :**
-- **B004 : sans effet, constaté par Duncan le 2026-12-14** (`PIPE16.DSC`, les trois essais avec `-l 3`). Le port de sous-système est un verrou commandé par logiciel, qui n'est pas relié au reset de la carte (manuel B004 §2.2.4). En revanche, le **Down** recopie le reset de la carte : rien de ce qui doit survivre ne doit y être branché.
-- **B008 :** un TRAM qui possède un port de sous-système doit réinitialiser ce port quand il est lui-même réinitialisé (guide B008 §2.3.1). La broche 33 du D37 suit donc le reset du slot 0. Si le reset de ConfigIn est câblé sur cette broche, `-l` effacera le NCM. Sur la B008, préférer la version Helios.
+**Effect of the reset on the NCM:**
+- **B004: no effect, observed by Duncan on 2026-12-14** (`PIPE16.DSC`, all three trials with `-l 3`). The subsystem port is a software-controlled latch that is not connected to the board's reset (B004 manual §2.2.4). However, **Down** copies the board's reset: nothing that must survive should be connected to it.
+- **B008:** a TRAM that has a subsystem port must reset this port when it is itself reset (B008 guide §2.3.1). Pin 33 of the D37 therefore follows the reset of slot 0. If ConfigIn's reset is wired to this pin, `-l` will erase the NCM. On the B008, prefer the Helios version.
 
-**Test sur PC :** `tests/test_relay.c` contient un petit émulateur de transputer. Il démarre le paquet comme après un reset (mémoire, files et mots de liens remplis d'octets quelconques), fait passer des octets dans les deux sens, et vérifie qu'aucun mot de descripteur n'écrase le code. Il est essayé pour les liens 1, 2, 3 et pour MemStart `#80000048` (T4) et `#80000070` (T8).
+**Test on a PC:** `tests/test_relay.c` holds a small transputer emulator. It boots the packet as after a reset (memory, queues and link words filled with arbitrary bytes), passes bytes both ways, and checks that no descriptor word overwrites the code. It is tried for links 1, 2, 3 and for MemStart `#80000048` (T4) and `#80000070` (T8).
 
-### Essai en émulateur
+### Trial in an emulator
 
-Sous DOSBox 0.74 (sans carte), `ncmcfg.exe -n pipe3.dsc` donne exactement la même sortie que la version simulée. `-v` y détecte l'absence de carte et sort avec le code 2.
+Under DOSBox 0.74 (no board), `ncmcfg.exe -n pipe3.dsc` gives exactly the same output as the simulated version. `-v` detects there that no board is present and exits with code 2.
 
-## Version Windows
+## Windows version
 
-L'exécutable `ncmcfgw.exe` (programme console 32 bits pour Windows 98, NT et XP) partage avec la version DOS le code du lien C012 : seuls l'accès aux ports (`port_win.c`) et la console (`con_win.c`) changent. Il est produit avec OpenWatcom v2 :
+The `ncmcfgw.exe` executable (32-bit console program for Windows 98, NT and XP) shares the C012 link code with the DOS version: only port access (`port_win.c`) and the console (`con_win.c`) change. It is built with OpenWatcom v2:
 
 ```
 make -C tools/ncmcfg win     # -> build/ncmcfg/ncmcfgw.exe
 ```
 
-`port_win.c` et `con_win.c` incluent `windows.h`, que `-za` refuse : ces deux fichiers sont compilés à part, sans `-za`. Le reste est en C89 strict.
+`port_win.c` and `con_win.c` include `windows.h`, which `-za` refuses: these two files are compiled separately, without `-za`. The rest is strict C89.
 
-- **Windows NT, XP (2000 : déduit)** : l'accès direct aux ports est interdit. Il faut `inpout32.dll` (fonctions `Inp32` et `Out32`), à placer à côté de `ncmcfgw.exe`, et probablement des droits d'administrateur pour son pilote. Sans elle, l'outil s'arrête avec « acces aux ports impossible sans inpout32.dll ».
-- **Windows 98 (95 et Me : déduit)** : accès direct aux ports (`inp`/`outp`), sans DLL ; `inpout32.dll` est utilisée si elle est présente.
-- Même ligne de commande que sous DOS (`-b`, `-l`, `NCMCFG`). Le moniteur occupe les 25 premières lignes de la console ; `F10` le quitte.
-- **Jamais essayée** : cette version n'a été que compilée (PE32 console), sur le PC de développement sous Linux, sans machine Windows ni carte. À essayer par Duncan.
+- **Windows NT, XP (2000: deduced)**: direct port access is forbidden. You need `inpout32.dll` (functions `Inp32` and `Out32`), placed next to `ncmcfgw.exe`, and probably administrator rights for its driver. Without it, the tool stops with « acces aux ports impossible sans inpout32.dll » (port access impossible without inpout32.dll).
+- **Windows 98 (95 and Me: deduced)**: direct port access (`inp`/`outp`), no DLL; `inpout32.dll` is used if present.
+- Same command line as under DOS (`-b`, `-l`, `NCMCFG`). The monitor uses the first 25 lines of the console; `F10` quits it.
+- **Never tried**: this version has only been compiled (PE32 console), on the Linux development PC, with no Windows machine and no board. To be tried by Duncan.
 
-## Vérifier avec -c
-
-```
-ncmcfg -c [-u n] [-x] [-t ms] [-j journal] fichier.dsc
-```
-
-Compare la configuration commutée du NCM au plan du `.dsc` (mêmes `-u` et `-x` qu'à l'envoi), en lecture seule. Le pilote automatique n'envoie au NCM que 13 (ouverture du moniteur), `S` (pages d'état des NCU) et `Q` (retour à l'état normal) : rien ne modifie la configuration. `Ctrl-C` : l'outil tente de quitter le moniteur du NCM (`Q`) ; sous DOS, le code de sortie n'est pas garanti. Le délai de lecture est `-t` (5000 ms par défaut). Sous Helios aussi, sans console. Incompatible avec `-n` ; sans fichier `.dsc`, l'aide s'affiche (code 1).
-
-Codes de sortie : 0 conforme au plan, 3 différences au niveau lien (paire absente, en trop, à sens unique ou en erreur), 2 erreur de lien, pas de réponse du NCM, page d'écran non reconnue (voir le journal `-j`) ou interruption, 1 fichier, plan ou options.
-
-Les lignes « attention : ... » concernent le niveau reset : l'attente y est déduite (manuel p. 52, à confirmer) et ces écarts ne changent pas le code de sortie.
-
-**`-c` n'a jamais été essayé sur un vrai NCM (livraison 2) ; pour les premiers essais, continuer à vérifier dans MTOOL (`M`, jamais `L` ; `S`, pages, `Q`).** La vérification à la main sous MTOOL reste la référence : `M`, puis `S`, parcourir les pages, puis `Q`.
-
-## Relire la configuration (-r)
+## Checking with -c
 
 ```
-ncmcfg -r sortie.dsc [-t ms] [-j journal]
-ncmcfg -r sortie.dsc -c [-u n] [-x] fichier.dsc
+ncmcfg -c [-u n] [-x] [-t ms] [-j log] file.dsc
 ```
 
-Lit la configuration commutée du NCM par les écrans `S` du moniteur (lecture seule, même pilote automatique que `-c` : 13, `S`, `Q`) et l'écrit en `.dsc` avec les numéros physiques de processeur et de lien. Ce fichier se rejoue avec `ncmcfg -x sortie.dsc`. Le but est surtout de vérifier une configuration : on relit ce qui est réellement commuté et on le compare à l'œil, ou avec `-n -x`.
+Compares the NCM's switched configuration with the plan of the `.dsc` (same `-u` and `-x` as when sending), read only. The autopilot only sends the NCM 13 (open the monitor), `S` (NCU status pages) and `Q` (back to normal state): nothing changes the configuration. `Ctrl-C`: the tool tries to leave the NCM monitor (`Q`); under DOS, the exit code is not guaranteed. The read timeout is `-t` (5000 ms by default). Also under Helios, without a console. Incompatible with `-n`; without a `.dsc` file, the help is printed (code 1).
 
-- Seules les paires `<>` du niveau lien sont écrites. Une entrée utilisateur devient `PROCESSOR 0 10000`, lien 0 ; pour un utilisateur autre que 1, un commentaire indique le `-u` à employer au rejeu.
-- Ce qui ne se traduit pas (canal inconnu, paire à sens unique `->`, paire en erreur `==`, deuxième utilisateur) devient une ligne de commentaire `-- NCU ... non traduite`, et `ncmcfg` le signale sur `stderr` avec le nombre de paires. Les lignes `--` sont ignorées à la lecture (manuel NCM p. 115) ; les deux premières lignes non vides d'un `.dsc` restent des commentaires quoi qu'elles contiennent.
-- Avec un `.dsc` et `-c`, le fichier est écrit puis la configuration est comparée au plan (code de sortie de `-c`). Un `.dsc` sans `-c` est refusé (code 1) ; `-r` est incompatible avec `-n`.
-- La sortie est ouverte avant le lien (échec : code 1). Un fichier existant n'est remplacé qu'après une lecture réussie, et le `.dsc` lu par `-c` ne peut pas être la sortie (code 1). Si la lecture échoue, un fichier créé par `-r` est effacé et un fichier préexistant reste intact : jamais de `.dsc` tronqué. Mêmes codes de sortie 2 que `-c`. Sous Helios aussi.
+Exit codes: 0 matches the plan, 3 differences at link level (pair missing, extra, one-way or in error), 2 link error, no reply from the NCM, screen page not recognised (see the `-j` log) or interruption, 1 file, plan or options.
 
-**`-r` n'a jamais été essayé sur un vrai NCM (livraison 2) ; pour les premiers essais, continuer à vérifier dans MTOOL (`M`, jamais `L` ; `S`, pages, `Q`).**
+The « attention : ... » (warning) lines concern the reset level: what is expected there is deduced (manual p. 52, to be confirmed) and these differences do not change the exit code.
 
-## Ponts entre les NCU (-p)
+**`-c` has never been tried on a real NCM (delivery 2); for the first trials, keep checking in MTOOL (`M`, never `L`; `S`, pages, `Q`).** The manual check under MTOOL remains the reference: `M`, then `S`, go through the pages, then `Q`.
+
+## Reading back the configuration (-r)
 
 ```
-ncmcfg -x -p 88-95 fichier.dsc
-ncmcfg -c -x -p 88-95 fichier.dsc
-ncmcfg -r sortie.dsc -p 88-95
+ncmcfg -r out.dsc [-t ms] [-j log]
+ncmcfg -r out.dsc -c [-u n] [-x] file.dsc
 ```
 
-Sur un MC2/32, les liens 0 et 2 de chaque processeur arrivent au NCU pair, les liens 1 et 3 au NCU impair : une liaison L0/L2 ↔ L1/L3 est impossible. Un **pont** est un câble entre un canal libre du NCU pair et un canal libre du NCU impair. Parsytec fait de même entre deux MC2/32 pour construire un MC2/64 (manuel NCM, fig. 1.7 p. 24 ; notes §18.32). Une liaison de parités croisées prend un pont et devient deux paires :
+Reads the NCM's switched configuration through the monitor's `S` screens (read only, same autopilot as `-c`: 13, `S`, `Q`) and writes it as a `.dsc` with physical processor and link numbers. This file can be replayed with `ncmcfg -x out.dsc`. The main purpose is to check a configuration: you read back what is actually switched and compare it by eye, or with `-n -x`.
 
-- sur le NCU pair : canal du lien pair `<>` canal pair du pont ;
-- sur le NCU impair : canal impair du pont `<>` canal du lien impair.
+- Only the `<>` pairs of the link level are written. A user entry becomes `PROCESSOR 0 10000`, link 0; for a user other than 1, a comment gives the `-u` to use when replaying.
+- What cannot be translated (unknown channel, one-way pair `->`, pair in error `==`, second user) becomes a comment line `-- NCU ... non traduite` (not translated), and `ncmcfg` reports it on `stderr` with the number of pairs. `--` lines are ignored when reading (NCM manual p. 115); the first two non-blank lines of a `.dsc` remain comments whatever they contain.
+- With a `.dsc` and `-c`, the file is written, then the configuration is compared with the plan (exit code of `-c`). A `.dsc` without `-c` is refused (code 1); `-r` is incompatible with `-n`.
+- The output is opened before the link (failure: code 1). An existing file is only replaced after a successful read, and the `.dsc` read by `-c` cannot be the output (code 1). If reading fails, a file created by `-r` is deleted and a pre-existing file is left intact: never a truncated `.dsc`. Same exit codes 2 as `-c`. Also under Helios.
 
-Un lien d'hôte sur un lien impair passe de même (l'entrée utilisateur est sur le NCU pair). Le NCM ne sait rien de ces câbles : `ncmcfg` envoie lui-même les paires des deux NCU (commande 11). Le pilote Helios `pa_c.d`, qui demande ses liaisons au NCM, ne peut donc pas les commuter (déduit). `dsc2rm` avertit quand un `.dsc` contient une liaison pair - impair.
+**`-r` has never been tried on a real NCM (delivery 2); for the first trials, keep checking in MTOOL (`M`, never `L`; `S`, pages, `Q`).**
 
-**Syntaxe de `-p`.** Des éléments séparés par des virgules, chacun `e[-e2][:o[-o2]]` en décimal. `e..e2` sont des canaux du NCU pair, `o..o2` les canaux du NCU impair qui leur font face, dans l'ordre ; sans `:o`, mêmes numéros. Une plage peut descendre. Exemples :
+## Bridges between the NCUs (-p)
 
-| `-p` | ponts |
+```
+ncmcfg -x -p 88-95 file.dsc
+ncmcfg -c -x -p 88-95 file.dsc
+ncmcfg -r out.dsc -p 88-95
+```
+
+On an MC2/32, links 0 and 2 of each processor arrive at the even NCU, links 1 and 3 at the odd NCU: an L0/L2 ↔ L1/L3 connection is impossible. A **bridge** is a cable between a free channel of the even NCU and a free channel of the odd NCU. Parsytec does the same between two MC2/32s to build an MC2/64 (NCM manual, fig. 1.7 p. 24; notes §18.32). A cross-parity connection takes a bridge and becomes two pairs:
+
+- on the even NCU: channel of the even link `<>` even channel of the bridge;
+- on the odd NCU: odd channel of the bridge `<>` channel of the odd link.
+
+A host link on an odd link goes the same way (the user entry is on the even NCU). The NCM knows nothing about these cables: `ncmcfg` sends the pairs of both NCUs itself (command 11). The Helios driver `pa_c.d`, which asks the NCM for its connections, therefore cannot switch them (deduced). `dsc2rm` warns when a `.dsc` contains an even - odd connection.
+
+**`-p` syntax.** Comma-separated items, each `e[-e2][:o[-o2]]` in decimal. `e..e2` are channels of the even NCU, `o..o2` the channels of the odd NCU facing them, in order; without `:o`, the same numbers. A range may go down. Examples:
+
+| `-p` | bridges |
 |---|---|
-| `88-95` | 88↔88, 89↔89 … 95↔95 (StExE4 ↔ StExO4, câble droit) |
-| `88-95:95-88` | 88↔95, 89↔94 … 95↔88 (même câble, ordre retourné) |
-| `88:90,89:91` | deux ponts, numéros quelconques |
+| `88-95` | 88↔88, 89↔89 … 95↔95 (StExE4 ↔ StExO4, straight cable) |
+| `88-95:95-88` | 88↔95, 89↔94 … 95↔88 (same cable, order reversed) |
+| `88:90,89:91` | two bridges, any numbers |
 
-Refusés (code 1) : un canal hors de 0..95 ; un canal des processeurs 0 à 31 (0 à 63, toujours câblés) ; un canal pris deux fois ; plus de 16 ponts ; un canal pris par le fichier (entrée utilisateur utilisée, ou l'un des deux canaux d'un processeur spécial présent, sur chacun des NCU). Un pont sur les canaux 64 à 71 du NCU pair (entrées utilisateur) donne un avertissement : voir les risques ci-dessous. `-p` peut aussi venir de la variable `NCMCFG`.
+Refused (code 1): a channel outside 0..95; a channel of processors 0 to 31 (0 to 63, always wired); a channel used twice; more than 16 bridges; a channel used by the file (user entry in use, or one of the two channels of a special processor present, on either NCU). A bridge on channels 64 to 71 of the even NCU (user entries) gives a warning: see the risks below. `-p` can also come from the `NCMCFG` variable.
 
-**Usage des ponts.**
-- Avec `-x` : chaque liaison pair - impair, et chaque lien d'hôte impair, prend le pont suivant, dans l'ordre des lignes `LINK`. Plus de liaisons croisées que de ponts : refus (code 1, « plus de pont libre »).
-- Sans `-x` : un fichier déjà compatible est gardé tel quel, sans pont ; sinon les liens sont renumérotés, sans pont. Un pont ne sert alors qu'à une liaison d'hôte restée impaire (plusieurs entrées utilisateur). Pour se servir des ponts, écrire les liens voulus et utiliser `-x`.
-- `-n` ajoute une ligne `ponts (2 sur 8) : 0 L2 - 1 L1 par 88:88 ; ...` au plan (absente sans pont utilisé).
-- `-c` : mêmes `-x` et `-p` qu'à l'envoi. Il compare les paires des deux NCU, y compris celles des ponts. **Il ne voit que les commutateurs, pas le câble** : seul un essai de la chaîne (ci-dessous) vérifie le câble.
-- `-r` avec `-p` : une paire du NCU pair qui touche le canal `e` d'un pont et une paire du NCU impair qui touche son canal `o` redeviennent une seule ligne `LINK`. Ces lignes sont écrites en dernier, dans l'ordre des ponts, et l'en-tête rappelle `-- ponts entre NCU : rejouer avec -p 88:95,...` (forme développée). Le fichier se rejoue avec `-x` et ce `-p`. Une moitié de pont sans l'autre reste en commentaire (`-- pont e:o : seule la moitie du NCU n`). Sans `-p`, les paires des canaux d'un pont ne sont pas traduites.
+**Using the bridges.**
+- With `-x`: each even - odd connection, and each odd host link, takes the next bridge, in the order of the `LINK` lines. More cross connections than bridges: refused (code 1, « plus de pont libre », no free bridge left).
+- Without `-x`: a file that is already compatible is kept as is, with no bridge; otherwise the links are renumbered, with no bridge. A bridge then only serves a host link left odd (several user entries). To use the bridges, write the links you want and use `-x`.
+- `-n` adds a line `ponts (2 sur 8) : 0 L2 - 1 L1 par 88:88 ; ...` (bridges, 2 of 8: ... through 88:88) to the plan (absent when no bridge is used).
+- `-c`: same `-x` and `-p` as when sending. It compares the pairs of both NCUs, bridge pairs included. **It only sees the switches, not the cable**: only a trial of the chain (below) checks the cable.
+- `-r` with `-p`: a pair of the even NCU touching a bridge's channel `e` and a pair of the odd NCU touching its channel `o` become a single `LINK` line again. These lines are written last, in bridge order, and the header recalls `-- ponts entre NCU : rejouer avec -p 88:95,...` (bridges between NCUs: replay with -p ..., expanded form). The file replays with `-x` and this `-p`. Half a bridge without the other half stays as a comment (`-- pont e:o : seule la moitie du NCU n`, only the half on NCU n). Without `-p`, the pairs on a bridge's channels are not translated.
 
-**Câblage StExE4 ↔ StExO4 (essai prévu par Duncan, 2026-12-20).** Duncan a des connecteurs et de la nappe 64 conducteurs à paires torsadées.
-- StExE4 porte les canaux 88-95 du NCU pair, StExO4 les canaux 88-95 du NCU impair (notes §17.3). Toutes deux sont libres chez Duncan : les nappes de l'extension MC2/64 ne sont pas dans le châssis (Duncan, 2026-12-16, notes §18.5). Cela fait 8 ponts : `-p 88-95`.
-- **Le câble doit croiser** : chaque sortie de lien (et de reset) d'un côté va à l'entrée correspondante de l'autre. Un câble droit entre deux prises identiques mettrait les sorties face à face : rien ne passerait, et deux sorties qui se court-circuitent risquent d'en souffrir (déduit). Vérifier le câble à l'ohmmètre avant de le brancher.
-- **Le brochage des prises StEx (64 broches, 8 UniLinks) n'est pas dans nos documents : à confirmer**, par exemple en suivant au testeur les fils d'un répartiteur existant (StEx → 8 HE10).
-- L'ordre des canaux à l'arrivée dépend de la façon de croiser. Si le canal 88 arrive sur le 88 : `-p 88-95`. Si le câble retourne l'ordre : `-p 88-95:95-88`. Sinon, une liste `e:o`. L'essai ci-dessous le dit.
-- Une liaison pontée traverse deux commutateurs C004 et un câble de plus, comme les liaisons entre les deux moitiés d'un MC2/64.
+**StExE4 ↔ StExO4 cabling (trial planned by Duncan, 2026-12-20).** Duncan has connectors and 64-conductor twisted-pair ribbon cable.
+- StExE4 carries channels 88-95 of the even NCU, StExO4 channels 88-95 of the odd NCU (notes §17.3). Both are free on Duncan's machine: the ribbons of the MC2/64 extension are not in the chassis (Duncan, 2026-12-16, notes §18.5). That makes 8 bridges: `-p 88-95`.
+- **The cable must cross**: each link (and reset) output on one side goes to the matching input on the other. A straight cable between two identical sockets would put outputs face to face: nothing would get through, and two outputs shorting each other could be damaged (deduced). Check the cable with an ohmmeter before connecting it.
+- **The pinout of the StEx sockets (64 pins, 8 UniLinks) is not in our documents: to be confirmed**, for example by following with a tester the wires of an existing breakout (StEx → 8 HE10).
+- The order of the channels at the far end depends on how the cable crosses. If channel 88 arrives on 88: `-p 88-95`. If the cable reverses the order: `-p 88-95:95-88`. Otherwise, a list of `e:o`. The trial below tells.
+- A bridged connection goes through two C004 switches and one more cable, like the connections between the two halves of an MC2/64.
 
-**Risques.**
-- Pont sur les entrées utilisateur (canaux 64-71 du NCU pair, par exemple des nappes HE10 entre StExE1 et StExO1) : le NCM surveille le reset de ces entrées (sonnerie, notes §18.4 et §18.11.3). Un reset qui arrive par le pont passe pour une demande d'utilisateur et déconnecte le réseau. Il faut alors couper les fils de reset de ces nappes. StExE4 ↔ StExO4 n'a pas ce problème.
-- **Non vérifié** : que le NCM accepte en mode non interactif des paires sur les canaux 88-95 (et 64-71 du NCU impair). S'il les refuse, l'envoi s'arrête sur un refus de la commande 11 (code 2).
+**Risks.**
+- Bridge on the user entries (channels 64-71 of the even NCU, for example HE10 ribbons between StExE1 and StExO1): the NCM watches the reset of these entries (ringing, notes §18.4 and §18.11.3). A reset arriving through the bridge looks like a user request and disconnects the network. The reset wires of these ribbons must then be cut. StExE4 ↔ StExO4 does not have this problem.
+- **Not checked**: that the NCM accepts, in non-interactive mode, pairs on channels 88-95 (and 64-71 of the odd NCU). If it refuses them, sending stops on a refusal of command 11 (code 2).
 
-**Essai : `exemples/pont8.dsc`.** C'est une chaîne hôte – 0 – 1 – … – 8 : le lien 2 de chaque nœud est relié au lien 1 du suivant. Chacune des 8 liaisons prend un pont, dans l'ordre 88 à 95.
-1. `ncmcfg -n -x -p 88-95 PONT8.DSC` : le plan, 17 paires ; la ligne `ponts (8 sur 8)`.
-2. `ncmcfg -x -p 88-95 PONT8.DSC` : l'envoi. Un refus (code 2) dit que le NCM n'accepte pas ces canaux.
-3. `ncmcfg -c -x -p 88-95 PONT8.DSC` : « conforme au plan (17 paires sur 2 NCU) ». Dans MTOOL (`M`, puis `S`), on voit `2 <> 88` sur le NCU pair et `88 <> 16` sur l'impair.
-4. Démarrer la chaîne, ou l'explorer depuis l'hôte. Si le nœud 0 trouve le nœud 1 sur son lien 2, et ainsi de suite, le câble est droit. S'il trouve le nœud 8, l'ordre est retourné : recommencer avec `-p 88-95:95-88`. Si rien ne répond, le câble ne croise pas, ou les resets ne passent pas.
+**Trial: `exemples/pont8.dsc`.** It is a host – 0 – 1 – … – 8 chain: link 2 of each node is connected to link 1 of the next one. Each of the 8 connections takes a bridge, in order 88 to 95.
+1. `ncmcfg -n -x -p 88-95 PONT8.DSC`: the plan, 17 pairs; the line `ponts (8 sur 8)`.
+2. `ncmcfg -x -p 88-95 PONT8.DSC`: sending. A refusal (code 2) means the NCM does not accept these channels.
+3. `ncmcfg -c -x -p 88-95 PONT8.DSC`: « conforme au plan (17 paires sur 2 NCU) » (matches the plan, 17 pairs on 2 NCUs). In MTOOL (`M`, then `S`), you see `2 <> 88` on the even NCU and `88 <> 16` on the odd one.
+4. Boot the chain, or explore it from the host. If node 0 finds node 1 on its link 2, and so on, the cable is straight. If it finds node 8, the order is reversed: start again with `-p 88-95:95-88`. If nothing replies, the cable does not cross, or the resets do not get through.
 
-## Version Helios
+## Helios version
 
-À compiler sur la machine, avec le compilateur C d'Helios :
+To be compiled on the machine, with the Helios C compiler:
 
 ```
 c -o ncmcfg main.c plan.c dsc.c route.c chan.c pont.c ncm.c relay.c vscr.c tt.c journal.c intr.c verif.c path.c link_hel.c
 ```
 
-La couche Helios (`link_hel.c`) suit le listing 13 du *Helios Application Guide* (p. 70-72, notes §18.7) : `LinkData`, puis `Configure` en `Link_Mode_Dumb` si besoin, puis `LinkIn` / `LinkOut` avec délai (en microsecondes). Elle refuse un lien qui porte le réseau Helios. À la fin, le lien reste en mode dumb (il est relié à ConfigIn).
+The Helios layer (`link_hel.c`) follows listing 13 of the *Helios Application Guide* (p. 70-72, notes §18.7): `LinkData`, then `Configure` in `Link_Mode_Dumb` if needed, then `LinkIn` / `LinkOut` with a timeout (in microseconds). It refuses a link that carries the Helios network. At the end, the link stays in dumb mode (it is connected to ConfigIn).
 
-Le dossier `fake_helios/` contient des en-têtes minimaux écrits ici, qui servent seulement à vérifier la syntaxe sur PC (`make check`).
+The `fake_helios/` folder holds minimal headers written here, used only to check the syntax on a PC (`make check`).
 
-## dsc2rm : du .dsc à la carte de ressources Helios
+## dsc2rm: from .dsc to Helios resource map
 
-`dsc2rm` est un programme à part, qui convertit un `.dsc` en carte de ressources Helios (`.rm`) dont le bloc intérieur porte la ligne `Configure { driver; ...; pa_c.d }`. Le MC2 décrit par le `.dsc` peut alors être démarré depuis Helios.
-
-```
-dsc2rm [-h nom:lien] [-o options] [-t gabarit.rm] fichier.dsc sortie.rm
-```
-
-- `-h nom:lien` : nom du processeur racine (1 à 8 caractères alphanumériques) et son lien vers le MC2 (1 à 3). Défaut `00:3`. Le lien 0 est refusé : il va au serveur d'E/S.
-- `-o options` : options de `pa_c.d`. Défaut `inmos MC2/32-2`.
-- `-t gabarit.rm` : carte existante, recopiée telle quelle (octet pour octet) sauf la ligne qui, sans blancs, vaut `#NCMCFG` : elle est remplacée par le bloc, de `\t{` à `\t}`. Il faut exactement une telle ligne (sinon erreur). Sans gabarit, une carte minimale est écrite.
-- Les processeurs du MC2 s'appellent `01`, `02`... dans l'ordre des lignes `PROCESSOR` ; un processeur spécial (1100 à 1800) porte son numéro logique. Le premier processeur relié à l'hôte 10000 est celui que la racine doit déclarer (`~01` par défaut) : la racine reçoit `~01` sur son lien, et ce processeur reçoit `~<racine>` sur son lien vers l'hôte. Avec un gabarit, `dsc2rm` rappelle sur `stderr` ce que la racine doit déclarer, et avertit si `~01` n'apparaît nulle part dans le gabarit.
-- Une liaison pair - impair (ou un lien d'hôte impair) du `.dsc` donne un avertissement : `pa_c.d` ne sait pas la commuter, seul `ncmcfg -x -p` le peut (voir les ponts). La carte est écrite quand même.
-- Le fichier est écrit en CRLF, sur toutes les plateformes. Un `.dsc` écrit par `ncmcfg -r` est accepté. Codes de sortie : 0 ou 1.
-
-Lien avec `tools/helios-rm/b008mc2.rm` : cette carte est celle d'un essai de `pa_c.d` depuis une B008. Pour la générer, remplacer dans `b008mc2.rm` les lignes intérieures `Reset`, `Configure` et `processor 01` à `04` (le bloc `\t{` ... `\t}` qui suit `processor IO`) par une seule ligne `#NCMCFG`, et passer ce fichier avec `-t`. Le bloc produit pour le `.dsc` à 4 nœuds est celui de `b008mc2.rm`, aux lignes de commentaire près (avec `-o "debug inmos MC2/32-2"` pour la ligne `Configure` de cette carte).
-
-Exécutables : `dsc2rm.exe` (DOS) et `dsc2rmw.exe` (Windows), dans `build/ncmcfg/` (`make dos`, `make win`). Ils ont été construits mais jamais lancés, ni sous DOS ni sous Windows. Le gabarit est lu en deux passes, sans tampon ni limite de taille ; tout est vérifié avant d'ouvrir la sortie, donc un échec de validation ne touche pas à une carte existante. La sortie ne peut être ni le gabarit ni le `.dsc` (code 1) ; un fichier de sortie préexistant n'est jamais effacé par `dsc2rm` (seul un fichier qu'il a créé l'est, après un échec d'écriture).
-
-Sous Helios : `c -o dsc2rm dsc2rm.c rm.c dsc.c path.c`.
-
-## Tests sur PC
+`dsc2rm` is a separate program that converts a `.dsc` into a Helios resource map (`.rm`) whose inner block carries the line `Configure { driver; ...; pa_c.d }`. The MC2 described by the `.dsc` can then be booted from Helios.
 
 ```
-make -C tools/ncmcfg check   # tests du coeur, faux NCM, syntaxe Helios, exes DOS et Windows si OpenWatcom est là
+dsc2rm [-h name:link] [-o options] [-t template.rm] file.dsc out.rm
 ```
 
-## Points non vérifiés
+- `-h name:link`: name of the root processor (1 to 8 alphanumeric characters) and its link to the MC2 (1 to 3). Default `00:3`. Link 0 is refused: it goes to the I/O server.
+- `-o options`: options for `pa_c.d`. Default `inmos MC2/32-2`.
+- `-t template.rm`: existing map, copied as is (byte for byte) except the line that, without blanks, reads `#NCMCFG`: it is replaced by the block, from `\t{` to `\t}`. There must be exactly one such line (otherwise an error). Without a template, a minimal map is written.
+- The MC2 processors are named `01`, `02`... in the order of the `PROCESSOR` lines; a special processor (1100 to 1800) keeps its logical number. The first processor connected to host 10000 is the one the root must declare (`~01` by default): the root gets `~01` on its link, and this processor gets `~<root>` on its link to the host. With a template, `dsc2rm` reminds on `stderr` what the root must declare, and warns if `~01` appears nowhere in the template.
+- An even - odd connection (or an odd host link) in the `.dsc` gives a warning: `pa_c.d` cannot switch it, only `ncmcfg -x -p` can (see the bridges). The map is written anyway.
+- The file is written with CRLF, on every platform. A `.dsc` written by `ncmcfg -r` is accepted. Exit codes: 0 or 1.
 
-- **Table de canaux** (`chan.c`) : déduite du manuel NCM (p. 128, 133), jamais comparée à une configuration réelle. L'essai 3 (`S` / `X`) la tranche.
-- **GDS-II et processeurs spéciaux** (1100-1800) : la table de la p. 128 est en désaccord avec notes §17.3. On suit §18.5.
-- **Code 22** du protocole : non utilisé ; seul le code 17 réserve les processeurs.
-- Valeur de retour de `LinkIn` / `LinkOut` (0 = réussite) : déduite du listing 13, à confirmer sous Helios.
-- Relais (`-l 3`) : confirmé par Duncan le 2026-12-14 sur sa B004 (notes §18.16). Les liens 1 et 2 n'ont pas été essayés ; l'émulateur de `tests/test_relay.c` suit la convention de démarrage publiée par INMOS, mais pas le détail du matériel des liens.
-- Moniteur, `-c` et `-r` (livraison 2) : premier journal réel de Duncan le 2026-12-16 (notes §18.23 ; les journaux réels restent hors du dépôt, et `tests/test_main.sh` les rejoue s'ils sont dans `NCMCFG_JOURNAUX`). Il a montré deux écarts, corrigés depuis :
-  - l'en-tête de page s'écrit `N C U  0   link board.` (lettres espacées ; `reset board.` pour le niveau reset) : la livraison 2 ne le reconnaissait pas (« page d'ecran non reconnue ») ;
-  - toute touche fait passer à la page suivante, et la touche de la dernière page est prise comme commande du menu : `-c` et `-r` envoient donc `Q` sur chaque page, et le `Q` de la dernière (page 4) fait quitter le moniteur.
-  - Une page sans connexion affiche `No connections.`.
-  - Deuxième essai du même jour (livraison 2.1) : envoi accepté, puis `-c` « conforme au plan (5 paires sur 2 NCU) » ; pages liens et reset identiques.
-  - Reste à voir : si le menu du NCM répond à 13 après une sortie par `F10`.
-- Ponts (`-p`, 2026-12-20) : vérifiés en simulation seulement (faux NCM). Ni le câble StExE4 ↔ StExO4, ni l'acceptation par le NCM de paires sur les canaux 88-95, ni le passage des resets n'ont été essayés.
-- Bits 1-7 des registres d'état du C012 : non documentés ; la détection « carte absente » suppose qu'ils lisent 0 sur une vraie carte.
-- Sous Helios, délai et erreur de `LinkIn` ne se distinguent pas : en cas de « pas de reponse » douteux, réessayer avec un `-t` plus grand.
+Relation with `tools/helios-rm/b008mc2.rm`: this map is that of a `pa_c.d` trial from a B008. To generate it, replace in `b008mc2.rm` the inner lines `Reset`, `Configure` and `processor 01` to `04` (the `\t{` ... `\t}` block after `processor IO`) with a single `#NCMCFG` line, and pass this file with `-t`. The block produced for the 4-node `.dsc` is that of `b008mc2.rm`, apart from the comment lines (with `-o "debug inmos MC2/32-2"` for the `Configure` line of that map).
+
+Executables: `dsc2rm.exe` (DOS) and `dsc2rmw.exe` (Windows), in `build/ncmcfg/` (`make dos`, `make win`). They have been built but never run, neither under DOS nor under Windows. The template is read in two passes, with no buffer and no size limit; everything is checked before opening the output, so a validation failure does not touch an existing map. The output can be neither the template nor the `.dsc` (code 1); a pre-existing output file is never deleted by `dsc2rm` (only a file it created is, after a write failure).
+
+Under Helios: `c -o dsc2rm dsc2rm.c rm.c dsc.c path.c`.
+
+## Tests on a PC
+
+```
+make -C tools/ncmcfg check   # core tests, fake NCM, Helios syntax, DOS and Windows exes if OpenWatcom is present
+```
+
+## Points not checked
+
+- **Channel table** (`chan.c`): deduced from the NCM manual (p. 128, 133), never compared with a real configuration. Trial 3 (`S` / `X`) settles it.
+- **GDS-II and special processors** (1100-1800): the table on p. 128 disagrees with notes §17.3. We follow §18.5.
+- **Code 22** of the protocol: not used; only code 17 reserves the processors.
+- Return value of `LinkIn` / `LinkOut` (0 = success): deduced from listing 13, to be confirmed under Helios.
+- Relay (`-l 3`): confirmed by Duncan on 2026-12-14 on his B004 (notes §18.16). Links 1 and 2 have not been tried; the emulator in `tests/test_relay.c` follows the boot convention published by INMOS, but not the detail of the link hardware.
+- Monitor, `-c` and `-r` (delivery 2): Duncan's first real log on 2026-12-16 (notes §18.23; real logs stay out of the repository, and `tests/test_main.sh` replays them if they are in `NCMCFG_JOURNAUX`). It showed two differences, fixed since:
+  - the page header reads `N C U  0   link board.` (spaced letters; `reset board.` for the reset level): delivery 2 did not recognise it (« page d'ecran non reconnue », screen page not recognised);
+  - any key moves to the next page, and the key on the last page is taken as a menu command: `-c` and `-r` therefore send `Q` on each page, and the `Q` of the last one (page 4) leaves the monitor.
+  - A page with no connection shows `No connections.`.
+  - Second trial the same day (delivery 2.1): sending accepted, then `-c` « conforme au plan (5 paires sur 2 NCU) »; link and reset pages identical.
+  - Still to see: whether the NCM menu answers 13 after leaving with `F10`.
+- Bridges (`-p`, 2026-12-20): checked in simulation only (fake NCM). Neither the StExE4 ↔ StExO4 cable, nor the NCM accepting pairs on channels 88-95, nor the resets getting through have been tried.
+- Bits 1-7 of the C012 status registers: undocumented; the "no board" detection assumes they read 0 on a real board.
+- Under Helios, a `LinkIn` timeout and a `LinkIn` error cannot be told apart: on a doubtful « pas de reponse » (no reply), try again with a larger `-t`.
 
 ## Sources
 
-- *MultiCluster-2 Network Configuration Manager* (Parsytec), p. 16-23, 69-73, 128-141 : notes §18.1-18.6.
-- *Helios Application Guide* (Helios 1.15), p. 70-72 : notes §18.7 ; en-têtes `link.h`, `config.h`, `helios.h` d'Helios.
-- *IMS B008 User Guide and Reference Manual*, tableau 7 p. 30, annexe C p. 32-33 : notes §18.9 ; schéma p. 49 (reset du C012).
-- *IMS B004 user manual*, §1.7 (cavalier Link) et §2.2.4 (verrou de sous-système).
-- INMOS, note technique 34 et annexe du jeu d'instructions (transputer.net) : démarrage par lien.
+- *MultiCluster-2 Network Configuration Manager* (Parsytec), p. 16-23, 69-73, 128-141: notes §18.1-18.6.
+- *Helios Application Guide* (Helios 1.15), p. 70-72: notes §18.7; Helios headers `link.h`, `config.h`, `helios.h`.
+- *IMS B008 User Guide and Reference Manual*, table 7 p. 30, appendix C p. 32-33: notes §18.9; schematic p. 49 (C012 reset).
+- *IMS B004 user manual*, §1.7 (Link jumper) and §2.2.4 (subsystem latch).
+- INMOS, technical note 34 and instruction set appendix (transputer.net): boot from link.
+
+The "notes §…" references point to the DOOM porting notes (see the [top-level README](../../README.md)).

@@ -224,7 +224,7 @@ waitfor /sm
 
 ## 10. `ncmcfg` : configuration par ConfigIn (outil de ce dépôt)
 
-Il passe par le mode non interactif du NCM 3.0 sur ConfigIn, sans sonnerie. Voir `tools/ncmcfg/README.md`.
+Il passe par le mode non interactif du NCM 3.0 sur ConfigIn, sans sonnerie. Voir `tools/ncmcfg/LISEZMOI.md`.
 
 ```
 ncmcfg [-v] [-n] [-u n] [-x] [-k] [-q] [-t ms] [-b adresse | -l lien] fichier.dsc
