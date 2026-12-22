@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Schema de topologie de DOOM3VPU (premier essai parallele de DOOM sur les
 3 VPU T805, depuis la B004), en PDF A4 paysage.
-Etape 1 : sans GDS-II ; etape 2 : avec GDS-II.
+Etape 1 : sans GDS-II ; etape 2 : avec GDS-II ; etape 3 : 2 + 1300 L0 - GDS L2.
 
     python3 -I -B doom3vpu.py 1 doom3vpu1.dsc doom3vpu1.pdf
     python3 -I -B doom3vpu.py 2 doom3vpu2.dsc doom3vpu2.pdf
+    python3 -I -B doom3vpu.py 3 doom3vpu3.dsc doom3vpu3.pdf
 
 Verifie que les fils dessines sont exactement les LINK du .dsc.
 Le PC, la B004 et ConfigIn sont dessines en plus (hors du .dsc).
@@ -15,11 +16,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from topopdf import Schema, args, legende_couleurs, NOIR, BLEU, GRIS  # noqa: E402
 
-etape, dsc, sortie = args("doom3vpu.py 1|2 fichier.dsc sortie.pdf", 3)
-if etape not in ("1", "2"):
-    sys.exit("usage : doom3vpu.py 1|2 fichier.dsc sortie.pdf")
+etape, dsc, sortie = args("doom3vpu.py 1|2|3 fichier.dsc sortie.pdf", 3)
+if etape not in ("1", "2", "3"):
+    sys.exit("usage : doom3vpu.py 1|2|3 fichier.dsc sortie.pdf")
 ETAPE = int(etape)
-GDS = ETAPE == 2
+GDS = ETAPE >= 2
+DEUX = ETAPE == 3       # 2e entree GDS-II pour 1300 (son L0, vers GDS L2)
 
 P = Schema(297, 210, 14.0, 118.0)      # A4 paysage
 
@@ -72,20 +74,28 @@ if GDS:
     P.fil(1100, 3, 1400, 1, [(M[1100] - 3.5, YG)])
     P.fil(1200, 0, 1400, 0)
     P.fil(1300, 3, 1400, 3, [(M[1300] + 3.5, YG)])
-    P.libre(1400, 2)
+    if DEUX:
+        P.fil(1300, 0, 1400, 2, [(M[1300] + 16, YM), (M[1300] + 16, YG + 14),
+                                 (xg, YG + 14)])
+    else:
+        P.libre(1400, 2)
 else:
     P.libre(1100, 3)
     P.libre(1200, 0)
     P.libre(1300, 3)
 for n in M:
     P.libre(n, 2, note=NOTE_GR)
-P.libre(1300, 0, note="(USER2)")
+if not DEUX:
+    P.libre(1300, 0, note="(USER2)")
 
 
 P.verifie(dsc)
 
 # --- titre et legende ---------------------------------------------------
-if GDS:
+if DEUX:
+    titre = ("DOOM3VPU, essai 3 : comme l'essai 2, et 1300 a "
+             "un 2e lien vers la GDS-II")
+elif GDS:
     titre = ("DOOM3VPU, essai 2 : les 3 VPU T805 rendent "
              "chacune une bande vers la GDS-II")
 else:
@@ -97,7 +107,19 @@ leg = legende_couleurs("doom3vpu%d.dsc" % ETAPE) + [
       "(environ 107 colonnes sur 320). 1100 reçoit les tics de l'hôte "
       "et les relaie à 1200, puis 1300.", "R", NOIR)],
 ]
-if GDS:
+if DEUX:
+    leg += [
+        [("Chaque VPU envoie sa bande à la GDS-II par son propre lien ; "
+          "1300 en a 2 (L3 et L0, à la place d'USER2) : les 4 entrées de "
+          "la GDS-II sont prises.", "R", NOIR)],
+        [("Avec 3 VPU seules, le calcul limite et ce 2e lien ne fait rien "
+          "gagner ; il sert dans DOOM3X10B, où chaque lien vers la GDS-II "
+          "porte les pixels de toute une grappe (§18.35).", "R", NOIR)],
+        [("Liaisons identiques à celles des cartes spéciales de DOOM3X10B.DSC : "
+          "pour passer aux 30 nœuds, on ajoute seulement les grappes sur "
+          "les liens 2.", "R", NOIR)],
+    ]
+elif GDS:
     leg += [
         [("Chaque VPU envoie sa bande à la GDS-II par son propre lien "
           "(environ 43 Ko par image) ; la GDS-II assemble les 3 bandes "

@@ -146,6 +146,9 @@ run t_main_doom3x10_verif 0 'conforme au plan (71 paires sur 2 NCU)' -x -c -P $D
 run t_main_doom3vpu1_plan 0 'NCU 1 :  72 <> 74  75 <> 76' -n -x $D/../../exemples/doom3vpu1.dsc
 run t_main_doom3vpu1_verif 0 'conforme au plan (3 paires sur 2 NCU)' -x -c -P $D/../../exemples/doom3vpu1.dsc $D/../../exemples/doom3vpu1.dsc
 run t_main_doom3vpu2_verif 0 'conforme au plan (6 paires sur 2 NCU)' -x -c -P $D/../../exemples/doom3vpu2.dsc $D/../../exemples/doom3vpu2.dsc
+run t_main_doom3vpu3_plan 0 'NCU 0 :  64 <> 72  74 <> 78  76 <> 79' -n -x $D/../../exemples/doom3vpu3.dsc
+run t_main_doom3vpu3_verif 0 'conforme au plan (7 paires sur 2 NCU)' -x -c -P $D/../../exemples/doom3vpu3.dsc $D/../../exemples/doom3vpu3.dsc
+run t_main_doom3x10b_verif 0 'conforme au plan (71 paires sur 2 NCU)' -x -c -P $D/../../exemples/doom3x10b.dsc $D/../../exemples/doom3x10b.dsc
 run t_main_r 0 '' -r $T.r -P $D/pipe3.dsc
 run t_main_r_relu 0 '64 <> 0' -n -x $T.r
 rm -f $T.r

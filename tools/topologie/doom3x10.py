@@ -3,6 +3,7 @@
 GDS-II, noeuds 30-31 en pont. PDF A3 paysage.
 
     python3 -I -B doom3x10.py doom3x10.dsc doom3x10.pdf
+    python3 -I -B doom3x10.py b doom3x10b.dsc doom3x10b.pdf   (variante b)
 
 Verifie que les fils dessines sont exactement les LINK du .dsc.
 """
@@ -12,7 +13,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from topopdf import Schema, args, NOIR, BLEU, ROUGE  # noqa: E402
 
-dsc, sortie = args("doom3x10.py fichier.dsc sortie.pdf", 2)
+# variante b (2026-12-22, §18.35) : sans USER2, 1300 L0 va au lien 2 de la
+# GDS-II ; usage : doom3x10.py b doom3x10b.dsc doom3x10b.pdf
+VAR_B = len(sys.argv) == 4 and sys.argv[1] == "b"
+if VAR_B:
+    del sys.argv[1]
+dsc, sortie = args("doom3x10.py [b] fichier.dsc sortie.pdf", 2)
 S = 5.0            # demi-cote d'une boite de noeud
 DX, DY = 20.0, 30.0
 XC = [20.0, 142.0, 264.0]   # noeud 0 de chaque grappe
@@ -79,18 +85,25 @@ P.attache(1400, 2, xg, YG + 6, "H")
 
 xu1, xu2 = XC[0] + 38, M[1300] + 36
 P.noeud(xu1, YM, ["USER1", "hôte 10000", "canal 64"], w=34, h=14, gris=0.95)
-P.noeud(xu2, YM, ["USER2", "hôte 10002", "canal 65"], w=34, h=14, gris=0.95)
 P.attache(10000, 0, xu1 + 17, YM, "D")
-P.attache(10002, 0, xu2 - 17, YM, "G")
+if not VAR_B:
+    P.noeud(xu2, YM, ["USER2", "hôte 10002", "canal 65"], w=34, h=14,
+            gris=0.95)
+    P.attache(10002, 0, xu2 - 17, YM, "G")
 
 P.fil(10000, 0, 1100, 0)
-P.fil(10002, 0, 1300, 0)
+if not VAR_B:
+    P.fil(10002, 0, 1300, 0)
 P.fil(1100, 1, 1200, 1, [(M[1100] + 3.5, YM + 16), (M[1200] - 3.5, YM + 16)])
 P.fil(1200, 3, 1300, 1, [(M[1200] + 3.5, YM + 16), (M[1300] - 3.5, YM + 16)])
 P.fil(1100, 3, 1400, 1, [(M[1100] - 3.5, YG)])
 P.fil(1200, 0, 1400, 0)
 P.fil(1300, 3, 1400, 3, [(M[1300] + 3.5, YG)])
-P.libre(1400, 2)
+if VAR_B:
+    P.fil(1300, 0, 1400, 2, [(M[1300] + 16, YM), (M[1300] + 16, YG + 14),
+                             (xg, YG + 14)])
+else:
+    P.libre(1400, 2)
 for c, n in enumerate((1100, 1200, 1300)):
     P.fil(10 * c + 4, 2, n, 2, [(M[n], 0)])
 
@@ -118,12 +131,17 @@ P.texte((x30 + x31) / 2, YP - 17,
 P.verifie(dsc)
 
 # --- titre et legende ---------------------------------------------------
-titre = ("MultiCluster-2 — topologie de DOOM3X10.DSC : "
-         "3 grappes de 10, 3 maîtres T805, GDS-II")
+if VAR_B:
+    titre = ("MultiCluster-2 — topologie de DOOM3X10B.DSC : 3 grappes de 10, "
+             "3 maîtres T805, GDS-II à 4 entrées")
+else:
+    titre = ("MultiCluster-2 — topologie de DOOM3X10.DSC : "
+             "3 grappes de 10, 3 maîtres T805, GDS-II")
+NOM = "DOOM3X10B.DSC" if VAR_B else "DOOM3X10.DSC"
 P.texte(198, 103, [(titre, "B", NOIR)], 16)
 leg = [
     [("Petits chiffres au bout des fils : numéro du lien physique (0 à 3) "
-      "de la boîte d'à côté, comme dans DOOM3X10.DSC.", "R", NOIR)],
+      "de la boîte d'à côté, comme dans %s." % NOM, "R", NOIR)],
     [("bleu", "B", BLEU), (" : liens 0 et 2 (niveau pair, 1er NCU)     ", "R", NOIR),
      ("rouge", "B", ROUGE), (" : liens 1 et 3 (niveau impair, 2e NCU), "
       "manuel NCM fig. 1.6.     Pointillés : lien libre.", "R", NOIR)],
@@ -131,20 +149,29 @@ leg = [
       "n'est renuméroté, les numéros du fichier sont les liens physiques.",
       "R", NOIR)],
     [("Nœuds 0 à 31 : T800 25 MHz, 2 Mo (MTM-2).   1100, 1200, 1300 : T805.   "
-      "1400 : GDS-II (lien 2 libre).", "R", NOIR)],
+      + ("1400 : GDS-II, ses 4 liens pris (1300 L0 → GDS L2 à la place "
+         "d'USER2)." if VAR_B else "1400 : GDS-II (lien 2 libre)."),
+      "R", NOIR)],
     [("Grappe : liens pairs en une seule chaîne 5-6-7-8-9-0-1-2-3-4 (L2 → L0, "
       "9 → 0 : câblage de Duncan) ; anneau de 10 par L3 → L1 : "
       "0-5-4-9-3-8-2-7-1-6-0.", "R", NOIR)],
     [("Un maître atteint toute sa grappe en 4 sauts au plus (2,7 en moyenne) "
-      "et la GDS en 1 saut ; chaque entrée utilisateur est à 1 saut d'un "
-      "maître ; un pont est à 3 sauts d'un maître.", "R", NOIR)],
+      "et la GDS en 1 saut ; "
+      + ("1300 est à 2 sauts d'USER1 ; " if VAR_B else
+         "chaque entrée utilisateur est à 1 saut d'un maître ; ")
+      + "un pont est à 3 sauts d'un maître.", "R", NOIR)],
     [("Liaisons entre maîtres et vers la GDS-II : ici par les NCU ; elles peuvent "
       "aussi être câblées en direct, HE10 à HE10 (Duncan), sans changer le "
       "fichier.", "R", NOIR)],
+    [("Variante b (§18.35) : 1300 envoie à la GDS-II par 2 liens ; 1200 peut "
+      "lui confier une partie de ses pixels par le lien de chaîne 1200 L3 → "
+      "1300 L1, qui ne porte presque que les tics.   D'après DOOM3X10B.DSC "
+      "du 2026-12-22 ; schéma du 2026-12-22.", "R", NOIR)]
+    if VAR_B else
     [("USER1 et USER2 : 1er et 2e HE10 de StExE1 (ordre déduit, à confirmer)."
       "   D'après DOOM3X10.DSC du 2026-12-20 ; schéma du 2026-12-20.",
       "R", NOIR)],
 ]
 P.legende(-2, -108, leg, 9, 5.2)
 
-P.enregistre(sortie, "Topologie DOOM3X10")
+P.enregistre(sortie, "Topologie DOOM3X10B" if VAR_B else "Topologie DOOM3X10")
