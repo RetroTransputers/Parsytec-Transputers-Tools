@@ -12,6 +12,7 @@ Outils pour les machines Parsytec à transputers (MultiCluster-2, gestionnaire d
 | [`tools/ncmcfg`](tools/ncmcfg/LISEZMOI.md) | `ncmcfg` : configure le réseau du MC2/32 par le lien Config In du NCM, depuis un fichier `.dsc` (DOS, Windows, Helios). Vérifie (`-c`) et relit (`-r`) la configuration, gère les ponts entre NCU (`-p`). `dsc2rm` : du `.dsc` à la carte de ressources Helios (`.rm`). |
 | [`tools/pspy`](tools/pspy/LISEZMOI.md) | `pspy` : l'`ispy` / `mtest` d'INMOS (version de philpem) pour DOS, avec un mode Parsytec (`/pa`) qui remet à zéro les nœuds du MC2. Compare le réseau trouvé avec un `.dsc` (`/d`) et teste une plage d'adresses (`/t`). |
 | [`tools/g300mire`](tools/g300mire/LISEZMOI.md) | Mire de test du G300 de la GDS-II (640×480, 8 bits) et mesure de la fréquence de VSYNC. |
+| [`tools/topologie`](tools/topologie/LISEZMOI.md) | Schémas des exemples `.dsc` de `ncmcfg`, en PNG à côté de chaque fichier ; chaque schéma est vérifié contre les `LINK` de son fichier. |
 | [`tools/helios-rm`](tools/helios-rm) | Carte de ressources Helios de test pour le MC2 depuis une B008. |
 | [`tools/tdis`](tools/tdis/LISEZMOI.md) | Désassembleur transputer minimal (`tdis.py`) et annotation des appels de bibliothèque Helios (`hannot.py`). |
 | [`docs`](docs) | Démarrage du NCM et configuration du réseau (`MC2-boot-config.md`), manuel des outils Parsytec sous Helios 1.31, convertisseur INMOS ↔ UniLink. |
@@ -27,16 +28,17 @@ make check          # tout
 make check-ncmcfg   # ncmcfg et dsc2rm : tests, faux NCM, syntaxe Helios, exe DOS / Windows
 make check-pspy     # pspy : tests sur un faux MC2, exe DOS
 make check-mire     # mire G300 sur un G300 simulé
+make check-topo     # schémas des exemples .dsc, vérifiés contre leurs fichiers
 ```
 
 Les exécutables sont rangés dans `build/ncmcfg/` et `build/pspy/`. La version Helios de `ncmcfg` et la mire se compilent sous Helios (voir leur LISEZMOI).
 
 ## Notes de référence
 
-Les sources et les commentaires renvoient souvent à des « notes §17… » ou « notes §18… ». Ce sont les notes du portage de DOOM (`docs/DOOM-transputer-port-notes.md` du dépôt doom-transputer) : faits matériels, pages des manuels Parsytec et INMOS, essais sur la machine. Elles restent dans ce dépôt-là, et les sections récentes n'y sont pas encore publiées. Chaque LISEZMOI donne aussi ses sources directes (pages des manuels).
+Les sources et les commentaires renvoient souvent à des « notes §17… » ou « notes §18… ». Ce sont les notes du portage de DOOM (`docs/DOOM-transputer-port-notes.md` du dépôt doom-transputer) : faits matériels, pages des manuels Parsytec et INMOS, essais sur la machine. Elles restent dans ce dépôt-là (branche `main`). Chaque LISEZMOI donne aussi ses sources directes (pages des manuels).
 
 ## Licences
 
 - `tools/ncmcfg`, `tools/g300mire` : licence MIT, fichier `LICENSE` de chaque dossier.
 - `tools/pspy` : **pas entièrement sous MIT**. Les fichiers repris d'ispy / mtest gardent les conditions de leurs auteurs (crédits conservés, sources distribuées avec toute modification) ; voir [`tools/pspy/NOTICE`](tools/pspy/NOTICE). Les fichiers ajoutés pour pspy sont sous MIT.
-- `tools/tdis`, `tools/helios-rm`, `docs` : licence MIT, mêmes termes que [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).
+- `tools/tdis`, `tools/helios-rm`, `tools/topologie`, `docs` : licence MIT, mêmes termes que [`tools/ncmcfg/LICENSE`](tools/ncmcfg/LICENSE).
