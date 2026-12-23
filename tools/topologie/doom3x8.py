@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Schema de topologie de DOOM3X8.DSC : 3 blocs de 8 noeuds, 3 maitres T805
 en anneau, GDS-II ; hote sur le noeud 0. PDF A3 paysage.
+Credit : Damien Carlier.
 
     python3 -I -B doom3x8.py doom3x8.dsc doom3x8.pdf
 

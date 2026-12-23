@@ -8,7 +8,7 @@ Unites du dessin : millimetres, y vers le haut.
 Couleurs des fils : bleu = liens 0 et 2 (NCU pair), rouge = liens 1 et 3
 (NCU impair), violet = liaison pair - impair (pont entre NCU), gris
 pointille = lien libre. Schema.verifie() compare les fils aux LINK du .dsc.
-Licence MIT.
+Licence MIT. Credit : Damien Carlier.
 """
 import struct
 import sys

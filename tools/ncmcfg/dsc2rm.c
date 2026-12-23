@@ -1,6 +1,7 @@
 /* dsc2rm : convertit un .dsc Parsytec en carte de ressources Helios (.rm)
  * dont le bloc interieur porte la ligne Configure pour pa_c.d.
- * Licence MIT (voir LICENSE). C89 strict. */
+ * Licence MIT (voir LICENSE). C89 strict.
+ * Adaptation by Damien Carlier for NCMCFG. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

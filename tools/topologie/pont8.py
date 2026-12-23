@@ -2,6 +2,7 @@
 """Schema de topologie de PONT8.DSC : chaine hote - 0 - 1 - ... - 8 dont
 les 8 liaisons L2 -> L1 passent chacune par un pont entre le NCU pair et le
 NCU impair (StExE4 <-> StExO4, canaux 88 a 95). PDF A4 paysage.
+Credit : Damien Carlier.
 
     python3 -I -B pont8.py pont8.dsc pont8.pdf
 

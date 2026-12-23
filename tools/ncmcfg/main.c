@@ -1,5 +1,6 @@
 /* ncmcfg : configure le reseau d'un MultiCluster-2 par le NCM 3.0 a partir
  * d'un .dsc Parsytec. Licence MIT (voir LICENSE).
+ * Adaptation by Damien Carlier for NCMCFG.
  * Codes de sortie : 0 ok, 1 fichier/plan/options, 2 NCM,
  * 3 ecarts trouves par -c. */
 #include <stdio.h>

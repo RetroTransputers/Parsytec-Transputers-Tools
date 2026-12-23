@@ -2,6 +2,7 @@
 """Schema de topologie de DOOM3VPU (premier essai parallele de DOOM sur les
 3 VPU T805, depuis la B004), en PDF A4 paysage.
 Etape 1 : sans GDS-II ; etape 2 : avec GDS-II ; etape 3 : 2 + 1300 L0 - GDS L2.
+Credit : Damien Carlier.
 
     python3 -I -B doom3vpu.py 1 doom3vpu1.dsc doom3vpu1.pdf
     python3 -I -B doom3vpu.py 2 doom3vpu2.dsc doom3vpu2.pdf

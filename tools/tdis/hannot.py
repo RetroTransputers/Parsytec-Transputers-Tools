@@ -1,4 +1,5 @@
 """Annote un desassemblage tdis.py d'un binaire Helios (transputer).
+Credit : Damien Carlier.
 
 Usage : python3 -I hannot.py <binaire> <fichier.dis> <dossier lib Helios> > annote.dis
 

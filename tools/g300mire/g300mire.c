@@ -2,6 +2,7 @@
  * g300mire.c -- mire de test pour la carte Parsytec GDS-II (INMOS G300)
  *
  * Copyright (c) 2026 cdeletre and contributors. Licence MIT (voir LICENSE).
+ * Credit : Damien Carlier.
  *
  * Programme le G300 en 640x480, 8 bits/pixel, adressage lineaire, puis
  * dessine une mire (bordure, coins, barres de couleur, rampes, grille,

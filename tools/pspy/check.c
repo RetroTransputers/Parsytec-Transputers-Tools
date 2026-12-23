@@ -21,6 +21,7 @@
  *			- Several fixes to work within Linux 3.x.x
  * 3.25 - Updated January 2016 John Snowdon <john.snowdon@newcastle.ac.uk)
  *			- Start to tidy up code in prep for development of Python version
+ * pspy 1.0 - December 2026 : ispy adaptation by Damien Carlier for Parsytec hardware
  *
  * This code may be freely used, provided above credits remain intact
  * the CREDITS #define below is kept. Any modifications must be

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Schema de topologie de DOOM3X10.DSC : 3 grappes de 10, 3 maitres T805,
 GDS-II, noeuds 30-31 en pont. PDF A3 paysage.
+Credit : Damien Carlier.
 
     python3 -I -B doom3x10.py doom3x10.dsc doom3x10.pdf
     python3 -I -B doom3x10.py b doom3x10b.dsc doom3x10b.pdf   (variante b)
