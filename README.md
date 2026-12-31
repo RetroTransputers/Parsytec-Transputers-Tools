@@ -35,7 +35,7 @@ The executables are placed in `build/ncmcfg/` and `build/pspy/`. The Helios vers
 
 ## Reference notes
 
-Sources and comments often refer to "notes §17…" or "notes §18…". These are the DOOM porting notes (`docs/DOOM-transputer-port-notes.md` in the doom-transputer repository, in French): hardware facts, pages of the Parsytec and INMOS manuals, trials on the machine. They stay in that repository (`main` branch). Each README also gives its direct sources (manual pages).
+Sources and comments often refer to "notes §17…" or "notes §18…". These are the working notes of the DOOM port (in French): hardware facts and pages of the Parsytec and INMOS manuals. They are not published. Each README also gives its direct sources (manual pages).
 
 ## Licences
 

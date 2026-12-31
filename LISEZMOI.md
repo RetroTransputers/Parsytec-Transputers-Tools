@@ -35,7 +35,7 @@ Les exécutables sont rangés dans `build/ncmcfg/` et `build/pspy/`. La version 
 
 ## Notes de référence
 
-Les sources et les commentaires renvoient souvent à des « notes §17… » ou « notes §18… ». Ce sont les notes du portage de DOOM (`docs/DOOM-transputer-port-notes.md` du dépôt doom-transputer) : faits matériels, pages des manuels Parsytec et INMOS, essais sur la machine. Elles restent dans ce dépôt-là (branche `main`). Chaque LISEZMOI donne aussi ses sources directes (pages des manuels).
+Les sources et les commentaires renvoient souvent à des « notes §17… » ou « notes §18… ». Ce sont les notes de travail du portage de DOOM : faits matériels et pages des manuels Parsytec et INMOS. Elles ne sont pas publiées. Chaque LISEZMOI donne aussi ses sources directes (pages des manuels).
 
 ## Licences
 
